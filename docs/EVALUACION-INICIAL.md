@@ -294,9 +294,19 @@ texto seleccionable, fuentes locales y somatocarta vectorial. Vista previa,
 descarga e impresión comparten el mismo Blob. No se guardan evaluaciones ni se
 envían datos; solo se cargan assets locales del motor/fuentes. Las URLs Blob se
 liberan al cerrar. Hay reintento, contenido textual y apertura alternativa en móvil.
-No se inventan datos de profesional, cédula ni firma. La captura y PDF de la dieta
-diaria prescrita siguen pendientes y no se sustituyen por el R24. 6/6 solo confirma
-revisión de la demo.
+No se inventan datos de profesional, cédula ni firma. La captura independiente de
+menú diario y su PDF están disponibles debajo de Fórmulas en ambos flujos. Nunca
+se llenan desde el R24 ni se generan a partir de resultados de ecuaciones. La fecha,
+decisiones explícitas para los cinco tiempos y al menos una preparación/alimento
+con cantidad positiva y unidad son obligatorias; horarios, indicaciones,
+sustituciones manuales, nombre del profesional y seguimiento son opcionales.
+Los tiempos no incluidos conservan borradores fuera del PDF y de la validación;
+quitar filas requiere confirmación. El menú tiene validación, instantánea, visor,
+descarga e impresión propios y continúa marcado como borrador ficticio sin guardar,
+no como prescripción aprobada. El autollenado de desarrollo no sobrescribe capturas,
+duplica filas ni confirma. Volver conserva el menú; salir lo descarta. 6/6 solo
+confirma revisión de la evaluación, no del menú. No hay persistencia, API ni cambios
+en los contratos de backend.
 
 Fuentes contrastadas (ecuaciones y unidades, no aprobación clínica):
 

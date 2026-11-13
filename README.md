@@ -46,6 +46,7 @@ por pantalla. Los enlaces usan `Link`/`NavLink` y el layout comparte un `Outlet`
 | `/login` | Login de demostración |
 | `/dashboard` | Redirección a `/dashboard/inicio` |
 | `/dashboard/inicio` | Resumen del espacio clínico de demostración |
+| `/dashboard/agenda` | Calendario y citas de demostración, solo en memoria |
 | `/dashboard/consultas` | Historial general con búsqueda, filtros y paginación |
 | `/dashboard/consultas/:consultationId` | Detalle de una consulta de demostración |
 | `/dashboard/pacientes` | Directorio con layout compartido |
@@ -80,11 +81,12 @@ HTTP normalmente será 200, no un 404 del servidor.
 - Controles desplegables para previsualizar carga, vacío y error. No representan
   solicitudes de red ni borran los datos ficticios.
 - Registro abre el formulario de demostración y Ver expediente abre la ficha del
-  paciente. Inicio y Consultas están disponibles; Agenda sigue como próxima sección.
+  paciente. Inicio, Consultas y Agenda están disponibles en demostración.
 
 Los datos están aislados en `src/components/Patients/demoPatients.ts`; no se
 modificó el PHP ni se conectó la API. La búsqueda usa Informed y la lógica de
-cada vista vive en sus hooks locales, sin nuevos hooks globales ni stores.
+cada vista vive en sus hooks locales, sin nuevos hooks globales. La agenda usa
+su propio store Zustand solo en memoria para conservar cambios al navegar.
 
 ## Inicio
 
@@ -104,12 +106,69 @@ Es el destino de `/dashboard` y de la marca Nutriline; el enlace del login
 - La fecha del escenario (05/11/2026) es fija y está etiquetada como demostración;
   no se presenta como la fecha actual ni se inventan estados “completada”,
   sincronización, tendencias o tiempos relativos.
-- Agenda sigue pendiente de definir y diseñar. No se presentan citas ni métricas
-  de consultas programadas como si existiera esa funcionalidad.
+- Abrir agenda enlaza al calendario disponible. El resumen histórico no mezcla
+  las citas de demostración con consultas ya realizadas ni cambia sus indicadores.
 
 `src/components/WorkspaceHome/workspaceOverview.ts` concentra los cálculos puros
 del resumen. `SummaryCard` es presentacional y se reutiliza para los indicadores.
 No hay solicitudes, persistencia ni cambios en los datos de demostración.
+
+## Agenda de citas
+
+`/dashboard/agenda` usa **React Big Calendar (MIT)** y `date-fns` (MIT), sin
+FullCalendar, funciones Premium ni servicios externos. El motor de calendario y
+su CSS se cargan bajo demanda; el diseño propio y las adaptaciones salvia usan
+CSS Modules. Las vistas disponibles son mes, semana y día, con un listado propio
+del mes seleccionado. En móvil se inicia con listado; elegir mes/semana mantiene
+el desplazamiento horizontal dentro del calendario, sin desbordar la página.
+
+- Seis citas ficticias se anclan al día local al iniciar la aplicación; no se
+  derivan del historial clínico. Estados: programada, confirmada, asistió, no
+  asistió y cancelada. Texto/leyenda además de color para distinguirlos.
+- Navegación anterior/siguiente/Hoy, selector de fecha, búsqueda sin acentos por
+  paciente/ID/motivo y filtro de estado. El listado corresponde al mes seleccionado,
+  no a todas las fechas. Los eventos del calendario admiten teclado y hay listado
+  alternativo con botones accesibles.
+- Nueva cita usa Informed y admite solo pacientes activos del directorio. Requiere
+  inicio futuro, duración entera entre 5 y 480 minutos y motivo (máximo 500
+  caracteres). Notas opcionales (máximo 2000). La cita debe terminar el mismo día;
+  se permiten horarios contiguos, no solapados. No hay horarios de apertura fijados
+  ni validación de disponibilidad de varios profesionales.
+- Seleccionar un espacio propone horario/duración; en mes se proponen 09:00 y
+  60 minutos del día seleccionado. La propuesta siempre pasa por el formulario y
+  sus validaciones, incluso al seleccionar un día pasado.
+- Los conflictos se comprueban contra **todas** las citas programadas/confirmadas,
+  no contra las filtradas; se vuelve a validar al aplicar. Reprogramar conserva
+  el ID y excluye la propia cita del cálculo de cruces. No hay drag-and-drop.
+- Confirmación, cancelación, asistencia e inasistencia requieren revisión explícita.
+  No se puede marcar asistencia antes del inicio; canceladas/asistidas/no asistidas
+  quedan de solo lectura y conservan el registro. Cancelar libera el horario.
+- Preparar consulta abre el flujo existente del paciente, **sin** registrar consulta,
+  copiar mediciones, marcar asistencia ni cambiar la cita automáticamente. La cita
+  no queda vinculada a una consulta persistida: falta el contrato de backend.
+- Las fechas se capturan en la **zona IANA del navegador**, indicada en pantalla,
+  y el store conserva instantes ISO/UTC. No se impone silenciosamente Ciudad de
+  México. Cambiar la zona del navegador cambia su representación. Se rechazan horas
+  locales inexistentes/ambiguas por cambio horario; duración calculada en minutos
+  reales. La zona fija del consultorio y múltiples zonas configurables quedan pendientes.
+
+`src/components/Agenda/agendaStore.ts` mantiene cambios con Zustand sin middleware
+de persistencia: navegar conserva la agenda durante la sesión de la página y
+recargar reinicia los ejemplos. No hay localStorage, API, notificaciones, invitaciones,
+sincronización, recurrencias ni integración con calendarios externos. Aplicar una
+cita **no equivale a guardar** y la interfaz lo declara explícitamente.
+
+La próxima revisión del menú sigue siendo solo texto para el PDF y no crea citas.
+El registro de un paciente aún no crea un ID, por lo que su control de programación
+continúa deshabilitado hasta que exista guardado real. El calendario no añade
+pagos, suscripciones, restricciones comerciales ni cronómetro clínico.
+
+Verificación: tests de cruces, fechas, pacientes activos, reprogramación y estados,
+formularios, navegación y acceso por teclado al calendario. Con React 19, la
+dependencia transitiva `uncontrollable` puede emitir un aviso de JSX antiguo en
+desarrollo; no se parchea ni se oculta. jsdom también puede advertir que no interpreta
+algún CSS cargado por el calendario. Las pruebas y el calendario en navegador
+funcionan; estos avisos no equivalen a errores de guardado ni solicitudes de API.
 
 ## Historial general de consultas
 
@@ -297,9 +356,37 @@ normalidad, referencias clínicas, firma ni cédula. Descargar un archivo no gua
 la evaluación ni equivale a aprobación clínica. Se solicitan únicamente los assets
 locales del motor/fuentes, no APIs ni servicios de PDF externos.
 
-El **PDF de dieta diaria** queda separado y pendiente de su captura de menú
-prescrito (comidas, preparaciones, cantidades e indicaciones). Nunca se llena desde
-el R24. El profesional/logotipo personal tampoco se inventa: falta su configuración.
+### Menú diario · Captura independiente
+
+En el último paso, debajo de la revisión de fórmulas, abre **Menú diario · Captura
+y PDF**. Es un formulario independiente disponible en evaluación inicial y Nueva
+consulta: no requiere resultados de ecuaciones ni modifica el R24.
+
+- Fecha del menú obligatoria y al menos un tiempo incluido. Los cinco tiempos
+  requieren indicar explícitamente si se incluyen o no (no equivale a «no consumido»).
+- Preparaciones/alimentos dinámicos con nombre, cantidad positiva (punto o coma
+  decimal) y unidad. No se infieren ingredientes, equivalencias, nutrientes ni metas.
+- Horarios, nombre mostrado del profesional, indicaciones, sustituciones manuales,
+  recomendaciones y próxima revisión opcionales. La próxima revisión no puede ser
+  anterior al menú y no agenda una cita.
+- Excluir un tiempo conserva sus filas, pero las omite de validación y del PDF.
+  Quitar una preparación requiere confirmación.
+- **Revisar PDF del menú diario** valida y abre una instantánea del documento real.
+  Volver a editar conserva los datos; reabrir regenera el documento actualizado.
+  Vista previa, descarga e impresión usan el mismo Blob y las URLs se liberan al cerrar.
+- El autollenado es solo de desarrollo, respeta capturas y exclusiones, no duplica
+  filas ni confirma, avanza, exporta o guarda automáticamente.
+
+El PDF del menú conserva encabezado, bloques por comida, cantidades, indicaciones,
+sustituciones, seguimiento y paginación. No añade somatocarta ni resultados clínicos.
+El profesional se muestra solo si se captura; no se inventan cédula, firma ni logotipo.
+Todo sigue marcado **BORRADOR · DATOS FICTICIOS · SIN GUARDAR**: la funcionalidad de
+captura está disponible, pero no produce una prescripción clínica aprobada.
+
+Volver a otros pasos conserva este borrador. Las seis confirmaciones corresponden
+solo a la evaluación: no confirman el menú. Cambiar de paciente en Nueva consulta
+reinicia la captura; salir/recargar la pantalla la descarta. No hay API, persistencia
+ni cambios al historial, y nunca se convierte el R24 en dieta.
 
 Las pruebas incluyen generación real de los tres PDF y notas largas multipágina.
 Para guardar copias de prueba ficticias, ejecutar con `PDF_REVIEW_DIR` apuntando a
@@ -392,7 +479,8 @@ npm run dev
 ```
 
 Usar Node 24.22.2 (el mismo runtime de las verificaciones del backend).
-Zustand está instalado para estado compartido, sin stores creados por anticipación.
+Zustand gestiona la agenda en memoria. No se crean stores para formularios locales
+ni hooks compartidos por anticipación.
 Los formularios usan Informed; no crear Redux ni Context API para estado de la aplicación.
 Convenciones completas: [AGENTS.md](AGENTS.md).
 
