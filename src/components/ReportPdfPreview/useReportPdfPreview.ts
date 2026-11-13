@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormulaContext, FormulaData } from '../AssessmentFormulas/formulaModel'
-import { buildReportModel, type ReportKind } from '../PdfReportDocument/reportModel'
+import type { ReportModel } from '../PdfReportDocument/reportModel'
 
-export function useReportPdfPreview(context: FormulaContext, data: FormulaData, kind: ReportKind) {
+export function useReportPdfPreview(buildModel: () => ReportModel) {
   // La vista previa representa la instantánea al abrir; nunca una captura viva.
-  const [model] = useState(() => buildReportModel(context, data, kind))
+  const [model] = useState(buildModel)
   const [result, setResult] = useState<{ url: string; error: boolean }>({ url: '', error: false })
   const [attempt, setAttempt] = useState(0)
   const [printHelp, setPrintHelp] = useState(false)

@@ -2,7 +2,9 @@ import { Circle, Document, Line, Page, Rect, Svg, Text, View } from '@react-pdf/
 import type { ReportModel, ReportSection } from './reportModel'
 import { styles } from './pdfReportStyles'
 
-const renderRow = (row: NonNullable<ReportSection['rows']>[number], index: number) => <View key={index} wrap={row.value.length + row.label.length > 500} style={styles.row}><Text style={styles.label}>{row.label}</Text><Text style={styles.value}>{row.value}</Text></View>
+type Row = NonNullable<ReportSection['rows']>[number]
+const keepRow = (row: Row, menu: boolean) => row.value.length + row.label.length <= (menu ? 1500 : 500) && row.value.split('\n').length <= 30
+const renderRow = (row: Row, index: number, menu: boolean) => <View key={index} wrap={!keepRow(row, menu)} style={styles.row}><Text style={styles.label}>{row.label}</Text><Text style={styles.value}>{row.value}</Text></View>
 
 export default function PdfReportDocument({ model }: { model: ReportModel }) {
   const extent = model.point ? Math.max(5, Math.ceil(Math.max(Math.abs(model.point.x), Math.abs(model.point.y)) / 5) * 5) : 5
@@ -10,23 +12,26 @@ export default function PdfReportDocument({ model }: { model: ReportModel }) {
   const y = model.point ? 125 - model.point.y / extent * 95 : null
   return <Document title={model.title} author="Nutriline · Demostración" subject="Borrador con datos ficticios, sin guardar ni aprobación clínica" language="es-MX">
     <Page size="A4" style={styles.page} wrap>
-      <View fixed style={styles.header}><Text style={styles.brand}>nutriline</Text><Text style={styles.headerNote}>ESPACIO DE NUTRICIÓN{'\n'}Profesional: sin configurar · Sin firma ni cédula</Text></View>
+      <View fixed style={styles.header}><Text style={styles.brand}>nutriline</Text><Text style={styles.headerNote}>ESPACIO DE NUTRICIÓN{'\n'}Profesional: {model.professional || 'sin configurar'} · Sin firma ni cédula</Text></View>
       <Text style={styles.title}>{model.title}</Text>
-      <Text style={styles.warning}>BORRADOR · DATOS FICTICIOS · SIN GUARDAR{ '\n' }No es un documento clínico validado, una dieta prescrita ni una aprobación profesional.</Text>
-      <View style={styles.identity}><Text style={styles.patient}>{model.patient}</Text><Text style={styles.muted}>Nacimiento: {model.birthDate} · Referencia de fórmulas: {model.referenceDate}</Text></View>
+      <Text style={styles.warning}>BORRADOR · DATOS FICTICIOS · SIN GUARDAR{ '\n' }{model.kind === 'menu' ? 'Menú de demostración. No es una prescripción aprobada ni un documento clínico validado.' : 'No es un documento clínico validado, una dieta prescrita ni una aprobación profesional.'}</Text>
+      <View style={styles.identity}><Text style={styles.patient}>{model.patient}</Text><Text style={styles.muted}>Nacimiento: {model.birthDate} · {model.referenceLabel || 'Referencia de fórmulas'}: {model.referenceDate}</Text></View>
       {model.sections.map((section, index) => {
         const first = section.rows?.[0]
-        const keepFirst = first && first.value.length + first.label.length <= 500
+        const menu = model.kind === 'menu'
+        const keepParagraphs = (section.paragraphs || []).join('\n').length <= 500 && (section.paragraphs || []).join('\n').split('\n').length <= 15
+        const keepFirst = keepParagraphs && first && keepRow(first, menu)
         return <View key={`${index}-${section.title}`}>
           <View wrap={false}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            {section.paragraphs?.map((paragraph, i) => <Text key={i} style={styles.paragraph}>{paragraph}</Text>)}
-            {keepFirst && renderRow(first, 0)}
+            <Text style={styles.sectionTitle} minPresenceAhead={30}>{section.title}</Text>
+            {keepParagraphs && section.paragraphs?.map((paragraph, i) => <Text key={i} style={styles.paragraph}>{paragraph}</Text>)}
+            {keepFirst && renderRow(first, 0, menu)}
           </View>
-          {(keepFirst ? section.rows?.slice(1) : section.rows)?.map(renderRow)}
+          {!keepParagraphs && section.paragraphs?.map((paragraph, i) => <Text key={i} style={styles.paragraph}>{paragraph}</Text>)}
+          {(keepFirst ? section.rows?.slice(1) : section.rows)?.map((row, i) => renderRow(row, i, menu))}
         </View>
       })}
-      {model.kind !== 'diet' && <View wrap={false}>
+      {(model.kind === 'anthropometry' || model.kind === 'evaluation') && <View wrap={false}>
         <Text style={styles.sectionTitle}>Somatotipo · Proyección Heath–Carter</Text>
         {model.point && x !== null && y !== null ? <><Svg viewBox="0 0 250 250" style={styles.chart}>
           <Rect x="30" y="30" width="190" height="190" fill="#f3f6ef" stroke="#c2cfbc" strokeWidth="1" />

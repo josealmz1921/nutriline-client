@@ -11,7 +11,8 @@ import { activityLevels, calculateActivities, habitNumbers, reviewHabits } from 
 export type ReportKind = 'anthropometry' | 'diet' | 'evaluation'
 export interface ReportSection { title: string; paragraphs?: string[]; rows?: { label: string; value: string }[] }
 export interface ReportModel {
-  kind: ReportKind; title: string; patient: string; birthDate: string; referenceDate: string; fileName: string
+  kind: ReportKind | 'menu'; title: string; patient: string; birthDate: string; referenceDate: string; fileName: string
+  referenceLabel?: string; professional?: string
   sections: ReportSection[]; point: { x: number; y: number } | null
 }
 const format = (value: number | null, unit = '', precision = 2) => value === null ? 'Sin resultado' : `${value.toLocaleString('es-MX', { maximumFractionDigits: precision })}${unit ? ` ${unit}` : ''}`

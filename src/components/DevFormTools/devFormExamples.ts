@@ -1,10 +1,10 @@
 import type { RecallPreparation } from '../DietaryRecall/recallModel'
 import type { HabitActivity } from '../Habits/habitsModel'
 
-export type DevFormProfile = 'patient' | 'anthropometry' | 'biochemistry' | 'recall' | 'habits' | 'reports' | 'consultation'
+export type DevFormProfile = 'patient' | 'anthropometry' | 'biochemistry' | 'recall' | 'habits' | 'reports' | 'consultation' | 'menu'
 export const devProfileLabels: Record<DevFormProfile, string> = {
   patient: 'Datos del paciente', anthropometry: 'Antropometría', biochemistry: 'Bioquímica', recall: 'R24',
-  habits: 'Hábitos', reports: 'Fórmulas', consultation: 'Datos de consulta',
+  habits: 'Hábitos', reports: 'Fórmulas', consultation: 'Datos de consulta', menu: 'Menú diario',
 }
 
 const calendarDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -14,6 +14,12 @@ const localDateTime = (date: Date) => `${calendarDate(date)}T${String(date.getHo
 export function devFormExamples(profile: DevFormProfile, now: Date): Record<string, unknown> {
   const date = calendarDate(now)
   switch (profile) {
+    case 'menu': return {
+      'menu.date': date, 'menu.professional': 'Profesional ficticio de desarrollo',
+      'menu.recommendations': 'Ejemplo ficticio para revisar la interfaz. No es una recomendación clínica.',
+      'menu.meals.breakfast.status': 'included', 'menu.meals.firstSnack.status': 'included',
+      'menu.meals.lunch.status': 'included', 'menu.meals.secondSnack.status': 'included', 'menu.meals.dinner.status': 'included',
+    }
     case 'patient': return {
       fullName: 'Paciente ficticio de desarrollo', birthDate: '1996-05-15', email: 'paciente.desarrollo@example.invalid',
       phone: '+52 55 0000 0000', occupation: 'Ocupación ficticia', gender: 'Hombre', nationality: 'MX',

@@ -1,0 +1,7 @@
+@reference "../../index.css";
+.root { @apply min-w-0 rounded-xl border p-4; border-color: #dbe5d7; }
+.root h4 { @apply mb-4 text-sm font-semibold; }
+.root > div > div { @apply mt-4; }
+.add { @apply mt-4 flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold; color: #316342; border-color: #cbd8c3; background: #f1f6ec; }
+.note { @apply mt-3 text-xs leading-6; color: #647269; }
+.root button:focus-visible { outline: 2px solid #316342; outline-offset: 3px; }

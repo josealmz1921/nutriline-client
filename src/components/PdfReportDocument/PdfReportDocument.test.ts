@@ -8,6 +8,8 @@ import { inflateSync } from 'node:zlib'
 import { renderReportPdf } from '../ReportPdfPreview/renderReportPdf'
 import { buildReportModel, type ReportKind } from './reportModel'
 import { reportTestFixture } from './reportTestFixtures'
+import { menuTestFixture } from '../DailyMenu/menuTestFixtures'
+import { buildMenuReport } from '../DailyMenu/menuModel'
 
 beforeAll(() => {
   // En Node las fuentes se leen de disco; en navegador se sirven por Vite.
@@ -16,6 +18,17 @@ beforeAll(() => {
 })
 
 describe('Generación real con React PDF', () => {
+  it('genera el menú diario independiente y pagina preparaciones extensas', async () => {
+    const menu = menuTestFixture()
+    menu.recommendations = 'Línea ficticia de recomendaciones.\n'.repeat(70)
+    menu.meals.breakfast.preparations = Array.from({ length: 15 }, (_, i) => ({ name: `Preparación ficticia ${i + 1}`, quantity: '1', unit: 'pieza', instructions: 'Indicación ficticia sin aprobación clínica. '.repeat(20), substitutions: 'Sin alternativa registrada.' }))
+    const model = buildMenuReport(menu, { name: 'Paciente ficticio', birthDate: '1994-08-14' })
+    const blob = await renderReportPdf(model)
+    const bytes = Buffer.from(await blob.arrayBuffer())
+    expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+    expect(bytes.toString('latin1').match(/\/Type \/Page\b/g)!.length).toBeGreaterThan(2)
+    if (process.env.PDF_REVIEW_DIR) await writeFile(resolve(process.env.PDF_REVIEW_DIR, model.fileName), bytes)
+  }, 20000)
   for (const kind of ['anthropometry', 'diet', 'evaluation'] as ReportKind[]) it(`genera un PDF A4 paginado para ${kind}`, async () => {
     const { context, data } = reportTestFixture()
     const model = buildReportModel(context, data, kind)
