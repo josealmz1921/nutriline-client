@@ -8,6 +8,7 @@ import PatientEditing from '../PatientEditing'
 import ConsultationRegistration from '../ConsultationRegistration'
 import Consultations from '../Consultations'
 import ConsultationRecord from '../ConsultationRecord'
+import Agenda from '../Agenda'
 import NotFound from '../NotFound'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
@@ -18,6 +19,7 @@ export default function Application() {
     <Route path="/dashboard" element={<WorkspaceLayout />}>
       <Route index element={<Navigate to="inicio" replace />} />
       <Route path="inicio" element={<WorkspaceHome />} />
+      <Route path="agenda" element={<Agenda />} />
       <Route path="consultas" element={<Consultations />} />
       <Route path="consultas/:consultationId" element={<ConsultationRecord />} />
       <Route path="pacientes" element={<Patients />} />

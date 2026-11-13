@@ -38,12 +38,12 @@ describe('Inicio de demostración', () => {
     expect(within(activity).getByText(/11:30/)).toBeTruthy()
   })
 
-  it('distingue la agenda pendiente de consultas ya registradas', () => {
+  it('enlaza la agenda de demostración sin confundir citas con consultas', () => {
     render(<MemoryRouter><WorkspaceHome /></MemoryRouter>)
-    const agenda = screen.getByRole('region', { name: 'Tu agenda, en una próxima etapa' })
-    expect(within(agenda).getByText('POR DISEÑAR')).toBeTruthy()
-    expect(agenda.textContent).toContain('no representa consultas programadas')
-    expect(within(agenda).queryByRole('link')).toBeNull()
+    const agenda = screen.getByRole('region', { name: 'Tu agenda de citas' })
+    expect(within(agenda).getByText('DEMOSTRACIÓN')).toBeTruthy()
+    expect(agenda.textContent).toContain('independientes de las consultas clínicas')
+    expect(within(agenda).getByRole('link', { name: 'Abrir agenda' }).getAttribute('href')).toBe('/dashboard/agenda')
   })
 })
 

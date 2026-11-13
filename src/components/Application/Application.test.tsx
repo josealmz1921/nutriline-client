@@ -45,6 +45,20 @@ it('redirige la raíz a /login', async () => {
   expect(screen.getByTestId('location').textContent).toBe('/login')
 })
 
+it('abre Agenda desde el menú y prepara la consulta del paciente de una cita', async () => {
+  const user = userEvent.setup()
+  renderRoute('/dashboard/inicio')
+  await user.click(screen.getByRole('link', { name: 'Agenda' }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Agenda' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Agenda', current: 'page' })).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: 'Listado' }))
+  await user.click(screen.getByRole('button', { name: /Ver cita de Javier/ }))
+  await user.click(screen.getByRole('link', { name: 'Preparar consulta' }))
+  expect(await screen.findByRole('heading', { name: 'Nueva consulta' })).toBeTruthy()
+  expect(screen.getByTestId('location').textContent).toBe('/dashboard/pacientes/DEMO-004/consultas/nueva')
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
 it('redirige /dashboard a Inicio dentro del layout', async () => {
   renderRoute('/dashboard')
   await screen.findByRole('heading', { level: 1, name: 'Inicio' })

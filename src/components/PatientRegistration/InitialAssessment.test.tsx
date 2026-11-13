@@ -24,7 +24,7 @@ describe('Datos iniciales y estructura de evaluación', () => {
     expect(screen.getByLabelText('Motivo de consulta')).toBeTruthy()
     expect(screen.getAllByRole('checkbox')).toHaveLength(18)
     for (const symptom of symptoms) expect(screen.getByRole('checkbox', { name: symptom.label })).toBeTruthy()
-    expect((screen.getByRole('button', { name: 'Programar consulta · Próximamente' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Programar consulta · Requiere paciente registrado' }) as HTMLButtonElement).disabled).toBe(true)
     expect(screen.queryByText(/tiempo transcurrido/i)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Finalizar' })).toBeNull()
   })

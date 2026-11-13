@@ -35,7 +35,7 @@ export default function WorkspaceHome() {
       </section>
       <aside className={styles.aside}>
         <section className={styles.workflow} aria-labelledby="workflow-title"><span className={styles.sectionIcon}><LuSprout aria-hidden="true" /></span><h2 id="workflow-title">Cada historia empieza por conocer</h2><p>Recorre el flujo de atención en las pantallas de demostración.</p><ol><li><span>1</span><div><strong>Registra a tu paciente</strong><p>Revisa sus datos personales y de contacto.</p></div></li><li><span>2</span><div><strong>Abre su expediente</strong><p>Consulta su historia y sus mediciones.</p></div></li><li><span>3</span><div><strong>Prepara una consulta</strong><p>Ingresa motivo, mediciones y notas sin guardar.</p></div></li></ol><Link to="/dashboard/pacientes">Explorar expedientes <LuArrowRight aria-hidden="true" /></Link></section>
-        <section className={styles.pending} aria-labelledby="agenda-title"><span className={styles.sectionIcon}><LuCalendarDays aria-hidden="true" /></span><div><span className={styles.pendingBadge}>POR DISEÑAR</span><h2 id="agenda-title">Tu agenda, en una próxima etapa</h2><p>El alcance de las citas está pendiente de definir. Este resumen no representa consultas programadas.</p></div></section>
+        <section className={styles.pending} aria-labelledby="agenda-title"><span className={styles.sectionIcon}><LuCalendarDays aria-hidden="true" /></span><div><span className={styles.pendingBadge}>DEMOSTRACIÓN</span><h2 id="agenda-title">Tu agenda de citas</h2><p>Explora el calendario, prepara citas y prueba cambios de horario. Las citas son independientes de las consultas clínicas y no se guardan.</p><Link to="/dashboard/agenda">Abrir agenda</Link></div></section>
       </aside>
     </div>
   </>

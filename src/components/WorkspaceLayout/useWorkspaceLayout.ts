@@ -3,6 +3,7 @@ import { useMatch } from 'react-router-dom'
 
 export function useWorkspaceLayout() {
   const isHome = Boolean(useMatch('/dashboard/inicio'))
+  const isAgenda = Boolean(useMatch('/dashboard/agenda'))
   const isConsultations = Boolean(useMatch('/dashboard/consultas/*'))
   const isConsultationRecord = Boolean(useMatch('/dashboard/consultas/:consultationId'))
   const isRegistration = Boolean(useMatch('/dashboard/pacientes/nuevo'))
@@ -17,5 +18,5 @@ export function useWorkspaceLayout() {
     event.preventDefault()
     document.getElementById('main-content')?.focus()
   }
-  return { menuOpen, closeMenu, openMenu: () => setMenuOpen(true), skipToContent, sectionLabel, isHome, isConsultations, isConsultationRecord }
+  return { menuOpen, closeMenu, openMenu: () => setMenuOpen(true), skipToContent, sectionLabel, isHome, isAgenda, isConsultations, isConsultationRecord }
 }

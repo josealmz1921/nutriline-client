@@ -12,7 +12,7 @@ export default function WorkspaceNavigation({ onNavigate }: Props) {
       <NavLink to="/dashboard/inicio" onClick={onNavigate} className={({ isActive }) => isActive ? styles.active : styles.link}><LuHouse aria-hidden="true" /> Inicio</NavLink>
       <NavLink to="/dashboard/pacientes" onClick={onNavigate} className={({ isActive }) => isActive ? styles.active : styles.link}><LuUsers aria-hidden="true" /> Pacientes</NavLink>
       <NavLink to="/dashboard/consultas" onClick={onNavigate} className={({ isActive }) => isActive ? styles.active : styles.link}><LuClipboardList aria-hidden="true" /> Consultas</NavLink>
-      <button type="button" disabled className={styles.link}><LuCalendarDays aria-hidden="true" /> Agenda <span>Próximamente</span></button>
+      <NavLink to="/dashboard/agenda" onClick={onNavigate} className={({ isActive }) => isActive ? styles.active : styles.link}><LuCalendarDays aria-hidden="true" /> Agenda</NavLink>
     </nav>
     <div className={styles.profile}>
       <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">ER</span><div><strong>Dra. Elena Ramos</strong><span>Perfil de demostración</span></div></div>
