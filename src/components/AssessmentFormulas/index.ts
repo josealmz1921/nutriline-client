@@ -1,1 +1,1 @@
-export { default } from './AssessmentFormulas'
+export { default } from './AssessmentFormulas';

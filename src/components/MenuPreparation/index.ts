@@ -1,1 +1,1 @@
-export { default } from './MenuPreparation'
+export { default } from './MenuPreparation';

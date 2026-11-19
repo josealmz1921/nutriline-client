@@ -1,4 +1,8 @@
 @reference "../../../../index.css";
 
-.root { @apply touch-none; }
-.disabled { @apply touch-auto; }
+.root {
+    @apply touch-none;
+}
+.disabled {
+    @apply touch-auto;
+}

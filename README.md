@@ -1,9 +1,365 @@
 # Nutriline Client
 
-Frontend en preparación con React + TypeScript + Vite. Los componentes copiados
-ya están adaptados al cliente. La pantalla inicial muestra el login responsive;
-todavía no hay conexión a la API.
+Frontend con React + TypeScript + Vite. Incluye autenticación, lectura clínica y
+alta/edición de pacientes y guardado de consultas con evaluación completa conectados a la API.
 No se usa Next.js ni Firebase.
+
+## Conexión a la API
+
+El modo predeterminado es **API**, incluso sin `.env.local`. Copiar `.env.example`
+a `.env.local` si se necesitan ajustes y reiniciar Vite:
+
+```dotenv
+VITE_DATA_SOURCE=api
+VITE_API_URL=http://localhost:3001/api/v1
+```
+
+- El backend debe incluir `http://localhost:5173` en `CORS_ORIGINS` y reiniciarse
+  tras cambiar su `.env`. El guard de autenticación también comprueba `Origin`.
+- Usar únicamente las cuentas ficticias del backend y su contraseña de desarrollo
+  ya configurada. No añadir contraseñas, tokens ni secretos a variables `VITE_*`.
+- TanStack Query gestiona lecturas, cancelación, caché por cuenta y paginación.
+  Zustand mantiene la sesión en memoria; Informed gestiona los formularios.
+- Login, logout y restauración usan cookie HttpOnly; el access token no se persiste.
+  Las renovaciones concurrentes comparten promesa y usan Web Locks entre pestañas.
+  BroadcastChannel comunica salida/cambio de cuenta, nunca tokens.
+- Sin Web Locks, la restauración exige iniciar sesión de nuevo. Una respuesta
+  incierta al renovar **no se reintenta**; requiere un nuevo login. Logout fallido
+  limpia el cliente y abre el login, indicando que el servidor aún no confirmó el cierre.
+- Sesión con vencimiento absoluto de **24 horas desde el login**, sin extenderlo
+  al renovar el token. La API devuelve `sessionExpiresAt`; el cliente lo conserva
+  en memoria y programa la salida. Al vencer limpia sesión/caché y redirige a
+  `/login`, también al volver a una pestaña suspendida. Comprueba el límite antes
+  de cada petición para no enviar capturas vencidas. No hay reintentos de escritura.
+- Sin sesión válida o si falla su restauración, se abre el login con el aviso,
+  no una pantalla privada detenida. El backend comprueba también el límite en
+  sesiones antiguas de siete días, desde el inicio original de su familia. No
+  depende de la hora del navegador para autorizar peticiones. Reiniciar el backend
+  tras actualizar; no requiere migración ni cambios en contraseñas.
+- Directorio: búsqueda y paginación del servidor, activos/archivados y orden A–Z.
+  La última consulta se etiqueta como no disponible, no como ausencia de consultas.
+- Expediente e historial: solo lectura, con consultas individuales, medidas y
+  resultados numéricos devueltos por el servidor; sin clasificación inventada.
+- Desde el directorio se puede **Registrar paciente** y desde el expediente
+  activo, **Editar paciente**. Informed valida antes de la revisión; la petición
+  solo se envía al confirmar **Guardar paciente**, usando mutaciones TanStack Query.
+- Alta/edición guardan nombre, nacimiento, contacto, ocupación, género opcional
+  y nacionalidad del catálogo original. Solo nombre y nacimiento son obligatorios.
+  Los vacíos opcionales se envían como `null`; PATCH envía únicamente cambios.
+- La revisión y los errores conservan el formulario. La edición incluye la versión
+  `expectedUpdatedAt`: un 409 no sobrescribe datos de otra pestaña. Los pacientes
+  archivados no se editan. El éxito actualiza la caché por cuenta y el directorio,
+  y abre el expediente con confirmación explícita del alcance guardado.
+- No se reintentan escrituras automáticamente. Tras un 401 se intenta renovar la
+  sesión y se pide confirmar de nuevo; una respuesta incierta bloquea reenvíos
+  para no duplicar altas y permite comprobar el directorio en otra pestaña.
+- La fotografía queda fuera de alcance por decisión del usuario, sin selección ni descarte silencioso.
+  Motivo, síntomas y los demás módulos pertenecen a la evaluación clínica, que no
+  se presenta como guardada al crear una ficha de paciente.
+- El backend requiere aplicar `20261113080000_patient_identity` con
+  `npm run db:migrate:deploy` y regenerar Prisma (`npm run db:generate`), utilizando
+  su configuración local. La migración es aditiva y no modifica pacientes existentes.
+- Inicio muestra un resumen propio conectado a `GET /dashboard` (ver abajo).
+  El directorio global de consultas usa `GET /consultations`; el expediente permite archivar pacientes con confirmación explícita.
+  Agenda y citas conectadas a API con comprobación de cruces en MySQL.
+  Menús independientes disponibles en el expediente, con migración aplicada y
+  persistencia MySQL verificada en este entorno (ver sección siguiente).
+  No hay guardado parcial ni respaldo automático con fixtures ante errores.
+- Desde el expediente activo, **Nueva consulta** permite registrar los seis pasos:
+  contexto y síntomas, 39 medidas (38 originales y supraespinal), bioquímica,
+  R24, hábitos/actividades y selección de fórmulas. La ficha de identidad permanece separada.
+  También sirve para la primera evaluación, después de registrar al paciente.
+- Solo **Guardar consulta**, tras revisar, envía la evaluación completa en una
+  transacción. Conserva borradores excluidos sin usarlos en cálculos. Peso/talla y
+  fecha de medición solo son obligatorios con medidas capturadas; ausencia no es cero.
+- Una respuesta incierta bloquea cambios y permite repetir **el mismo envío**:
+  `clientRequestId` y contenido idénticos devuelven la misma consulta. Nunca se
+  reintenta automáticamente. La versión del paciente evita guardar sobre una ficha obsoleta.
+- Las consultas nuevas calculan en servidor antropometría, fórmulas disponibles,
+  nutrientes R24 y actividad: 47 estados, conservados bajo `serverCalculations`
+  con versión, fecha, hash de entradas y catálogo. La instantánea del cliente
+  permanece separada y no determina los resultados del servidor. **Calcular no
+  equivale a validación clínica, diagnóstico ni prescripción.**
+- El detalle usa los resultados persistidos del servidor, sin recalcularlos al
+  abrir. Las consultas anteriores sin motor conservan su instantánea del cliente
+  etiquetada como histórica; una versión desconocida no cae a cálculos locales.
+  Los historiales omiten la captura pesada. No se reescriben consultas antiguas.
+- El motor `nutriline-server-assessment-1` replica los métodos ya disponibles,
+  incluidos sus límites de edad/sexo/población y dependencias. Métodos pendientes
+  permanecen sin resultado. R24 sigue limitado a seis referencias históricas, no
+  al catálogo completo; alimentos libres/referencias incoherentes no generan
+  nutrientes. Subtotales conocidos nunca se convierten en consumo diario completo.
+- Aplicar además `20261113090000_complete_assessment` y regenerar Prisma en el
+  backend. Es aditiva: no reescribe consultas existentes. Límite técnico: 80 KB de
+  evaluación y 95 KB del envío; nunca se truncan capturas para cumplirlo.
+- Almacenamiento de archivos PDF sigue pendiente; fotografía fuera de alcance por ahora. Los PDF locales
+  de captura son borradores, no comprobantes del guardado. Salir de la pantalla
+  descarta el borrador en memoria; no existe recuperación tras recargar.
+- `FullPageLoader` usa un Lottie local original de un plato saludable, cargado
+  bajo demanda, con alternativa estática y respeto de movimiento reducido.
+  Directorio, expediente e historial tienen shimmers; las recargas conservan
+  contenido e indican actualización sin porcentajes ficticios.
+
+Para explorar las funciones de demostración descritas en las secciones siguientes,
+usar **`VITE_DATA_SOURCE=demo`** y reiniciar Vite. Este modo no autentica ni hace
+peticiones a la API. Vitest configura demo explícitamente para las suites existentes;
+las nuevas suites API activan ese modo y prueban el transporte con respuestas ficticias.
+
+Conexión HTTP real verificada tras habilitar MySQL por `127.0.0.1:3307` y configurar
+`.env.local` en el backend: login, perfil, pacientes, expediente e historial
+respondieron 200, logout 204 y CORS autorizó `http://localhost:5173`.
+El HTTP 500 previo se debía al acceso a MySQL desde el proceso npm; ver la sección
+«Backend con npm y MySQL en Docker» de `nutriline-server/DEVELOPMENT.md`.
+La comprobación visual anterior usó mocks; no sustituye recorrer el login real
+desde el navegador con una cuenta ficticia.
+
+Verificación actual: `npm run build`, `npm run lint` y 340 pruebas en 62
+archivos satisfactorias. La comprobación visual anterior de pacientes usó respuestas interceptadas a
+500/768/1024/1440 px sin desbordamiento. Persisten avisos de chunks grandes y
+dependencias anteriores; el build también avisa de `eval` en el reproductor
+completo transitivo de Lottie, aunque esta animación usa `LottieLight` sin
+expresiones. La instalación informó 10 vulnerabilidades moderadas; no se aplicaron
+actualizaciones forzadas ni se suprimieron avisos.
+
+Alta/edición verificadas además contra la API real con un paciente ficticio nuevo:
+201 al crear, 200 al editar y releer, 409 al intentar sobrescribir una versión
+anterior y cero consultas creadas. Solo ese paciente de prueba se archivó al
+terminar. El formulario se comprobó a 500/768/1024/1440 px sin desbordamiento,
+IDs duplicados ni formularios anidados; esa revisión visual no envió datos.
+
+Evaluación completa verificada además contra la API real: 201 al guardar, mismo
+ID al reintentar, detalle idéntico y una sola consulta en historial. Se archivó
+solo el nuevo paciente ficticio de prueba. El contrato con todas las secciones
+capturadas se cotejó entre cliente y servidor, y las pruebas cubren revisión sin
+envío, revocación de confirmaciones, exclusiones y respuesta perdida. No se
+realizó una nueva revisión visual de consultas: el navegador de escritorio no
+estaba conectado a esta sesión. Backend: 108 unitarias, 23 HTTP e2e y 34 pruebas
+MySQL aisladas; build y lint correctos.
+
+Ampliación posterior del motor: 127 unitarias backend y 23 HTTP e2e correctas,
+además de build/lint en ambos proyectos y 266 pruebas frontend. La comparación
+numérica cliente/servidor coincidió en 1,680 escenarios × 47 estados (ambos sexos,
+límites de edad y todos los autores). No implica validación clínica independiente.
+Se añadieron pruebas de persistencia y prioridad del servidor ante resultados
+manipulados, ausencia de recálculo al releer/reintentar y compatibilidad histórica.
+El primer intento MySQL quedó bloqueado por Docker Desktop; al reintentarlo con
+Docker disponible pasaron las 37 pruebas de integración en `nutriline_test`.
+Se verificó persistencia del motor, independencia de valores manipulados del
+cliente y relectura/reintento sin recálculo, incluso tras cambiar el nacimiento.
+La base de desarrollo y sus credenciales no se modificaron.
+El almacenamiento de archivos PDF y la comprobación end-to-end con backend real
+de este bloque siguen pendientes. El PDF desde la consulta persistida ya está
+disponible, como se describe a continuación.
+
+## Archivar pacientes · API
+
+En el expediente activo: **Archivar paciente → Confirmar y archivar paciente**.
+Abrir/cancelar el diálogo no envía datos. Usa el endpoint existente
+`POST /patients/:patientId/archive` con cuerpo vacío; no requiere migración ni
+cambios de backend para archivar. La reactivación también está disponible, como se
+describe a continuación.
+
+- Conserva paciente, consultas, menús y acceso a sus PDF. No cancela citas ni
+  modifica evaluaciones; deja de ofrecer edición, nuevas consultas y menús.
+- Actualiza el expediente con la respuesta confirmada del servidor e invalida
+  pacientes, consultas generales, inicio y agenda de la misma cuenta. No borra ni
+  invalida el historial clínico para simular el cambio.
+- Bloquea doble confirmación y cierre durante el envío. No hay reintentos de
+  escritura automáticos. Tras un 401 renovable exige confirmar otra vez.
+- Una respuesta perdida/incompleta/no verificable mantiene el resultado incierto:
+  permite **Comprobar estado** (GET) o repetir manualmente el archivo del mismo ID,
+  idempotente en servidor. Leer aún «activo» no prueba que el envío haya fallado.
+  Un cambio de sesión impide aplicar respuestas tardías a otra cuenta.
+- Si había un menú en edición, conserva su captura y bloquea nuevos guardados;
+  un envío previo incierto conserva únicamente su reintento idéntico para verificarlo.
+
+Build/lint y 333 pruebas en 62 archivos correctos (`npm test -- --maxWorkers=1`).
+Revisión visual con respuestas ficticias a 500/768/1440 px:
+sin desbordamiento, IDs duplicados ni formularios anidados. Se comprobó cancelar
+sin escritura y respuesta perdida seguida de lectura confirmada: un solo POST
+interceptado, historial conservado y acciones de creación/edición retiradas.
+Esta revisión del archivo no sustituyó un recorrido contra la API/MySQL reales.
+
+## Reactivar pacientes · API
+
+En el expediente archivado: **Reactivar paciente → Confirmar y reactivar paciente**.
+Abrir, cancelar o cerrar la revisión no escribe. Envía únicamente la versión
+revisada (`expectedUpdatedAt`) a `POST /patients/:patientId/reactivate`.
+
+- Solo el nutriólogo propietario, activo y con perfil, puede reactivar. ADMIN no
+  tiene acceso clínico; un ID ajeno responde igual que uno inexistente.
+- Reaparece entre activos y recupera edición, nuevas consultas y menús. No cambia
+  identidad, historial, evaluaciones, menús existentes ni estados/horarios de citas.
+- Un paciente ya activo devuelve su estado sin modificar timestamps. Si sigue
+  archivado pero cambió su versión, devuelve 409 sin reactivar. La versión avanza
+  al archivar/reactivar, incluso dentro del mismo milisegundo.
+- Comparte el manejo de archivo: confirmación única, sin reintentos automáticos,
+  caché por cuenta e invalidación de pacientes/consultas/inicio/agenda. Una respuesta
+  perdida permite GET de comprobación o repetir la misma reactivación con la versión
+  original; leer aún archivado no se presenta como fracaso definitivo del envío.
+- No requiere migración. El backend debe ejecutar el código actualizado; reiniciar
+  si no usa el proceso de desarrollo con recarga automática.
+
+Verificado con build/lint en ambos proyectos, 340 pruebas frontend (62 archivos,
+`npm test -- --maxWorkers=1`), 163 unitarias y 34 HTTP e2e backend, y 70 integraciones
+MySQL aisladas. Incluye reactivaciones concurrentes, reintento sin cambio de versión,
+conflicto después de otro archivo y conservación exacta de evaluación, menú/revisión
+y cita cancelada. No se modificaron datos de desarrollo ni credenciales.
+Navegador con respuestas ficticias a 500/768/1440 px, sin desbordamientos ni IDs
+duplicados: cancelar no escribió; respuesta perdida y GET confirmaron el estado
+con un solo POST interceptado y recuperaron los accesos del expediente. No sustituye
+un recorrido con login real; la API local en 3001 no estaba levantada al comprobarla.
+
+## Historial general de consultas · API
+
+`/dashboard/consultas` consulta `GET /consultations`, sin cargar fixtures ni reunir
+historiales por paciente en el navegador. Búsqueda por nombre actual del paciente,
+motivo e IDs; filtros de activos/archivados y fechas inclusivas en Ciudad de México,
+orden reciente/antiguo/paciente y paginación del servidor de cinco registros.
+
+- Las tarjetas cuentan el **conjunto filtrado**, no solo la página: consultas,
+  pacientes distintos y consultas de pacientes archivados. No mezclan citas ni menús.
+- El nombre y estado son los actuales; abrir una consulta conserva su detalle/PDF
+  histórico. El listado no trae notas, evaluación pesada, medidas ni resultados.
+- Nueva consulta busca y pagina pacientes activos reales antes de abrir el asistente;
+  elegir paciente no escribe. Fallos muestran error/reintento, nunca datos de demo
+  ni ceros fabricados; respuestas incompletas/inconsistentes se rechazan.
+- Caché por cuenta y filtros, búsqueda con espera de 300 ms y cancelación. Guardar
+  consulta o editar identidad invalida el directorio correspondiente.
+- Requiere reiniciar la API con el código actualizado de `nutriline-server`.
+  No añade migraciones ni modifica consultas existentes.
+
+Verificación del bloque: build/lint en ambos proyectos; backend con 154 unitarias,
+33 HTTP e2e y 67 integraciones MySQL aisladas, incluidas ocho del directorio.
+Frontend: 317 pruebas correctas en 59 archivos con `npm test -- --maxWorkers=1`.
+La ejecución paralela anterior tuvo un timeout de 5 s en una prueba existente
+de R24; no se alteró esa prueba ni su límite para hacerla pasar.
+Revisión visual con respuestas ficticias a 500/768/1024/1440 px y selector de
+pacientes a 500/768/1440 px: sin desbordamiento, IDs duplicados ni formularios
+anidados. No envió escrituras ni usó credenciales reales; no sustituye un recorrido
+del frontend con login real. La API local ya anuncia la nueva ruta en Swagger.
+
+## Agenda y citas guardadas · API
+
+**Agenda → Nueva cita → paciente activo → horario/motivo → Revisar → Confirmar
+y guardar cita**. React Big Calendar con mes/semana/día y listado, búsqueda,
+filtros, navegación y selección de espacios/eventos. Shimmers y errores reales;
+sin fallback a datos ficticios ante fallos API.
+
+- Citas persistentes independientes de las consultas, R24 y menús. Confirmar,
+  reprogramar, cancelar y registrar asistencia/inasistencia son acciones explícitas.
+  La asistencia nunca crea una consulta. Sin recordatorios, avisos ni fotos.
+- Captura/visualización en zona del navegador declarada. Se guardan UTC, hora
+  local y zona IANA; el servidor rechaza discrepancias y horarios DST ambiguos.
+  Fecha futura al crear/reprogramar, duración entera 5–480 minutos y fin el mismo
+  día. Motivo requerido; notas opcionales. Sin temporizador de consulta.
+- El servidor serializa escrituras por profesional y verifica cruces contra
+  todas las citas programadas/confirmadas, aunque estén ocultas por filtros o sean
+  de otro paciente. Permite horarios contiguos. Versión/ficha obsoleta devuelve 409
+  sin sobrescribir. Aislamiento por propietario; ADMIN no hereda acceso clínico.
+- Selección de paciente con búsqueda/paginación reales. Paciente archivado permite
+  lectura y cancelación de cita activa, no creación/reprogramación/confirmación
+  ni asistencia nueva. Las transiciones terminales cierran edición.
+- Revisar no envía; volver conserva campos y revoca la revisión. Guardados
+  inciertos bloquean edición/cierre del diálogo y solo permiten reenviar exactamente
+  la misma operación/referencia idempotente. No hay reintento automático ni respaldo
+  de borradores tras recargar/salir; la sesión vencida sigue redirigiendo a login.
+- El calendario carga todas las páginas o muestra un error, nunca una lista
+  parcial presentada como completa. Intervalos API de hasta 63 días; límite visible
+  de 10 000 citas por periodo en el cliente, pidiendo acotarlo si se supera.
+
+Migración aditiva `20261119100000_appointments` aplicada en desarrollo después
+de pasar las **48 pruebas MySQL aisladas**, incluidas seis de agenda. Build/lint
+de ambos proyectos, 297 pruebas frontend, 142 unitarias backend y 29 HTTP e2e.
+Flujo real en navegador: login → crear → confirmar → reprogramar → recargar y
+releer → cruce rechazado 409 → cancelar. Cero consultas nuevas. Cita ficticia
+conservada `ba65d57b-aef7-40f4-902b-efa43bb6ecb6`, cancelada versión 4; no se
+tocaron datos clínicos ajenos. Revisión del diálogo a 500/768/1440 px y las cuatro
+vistas a 500 px sin desbordamiento de página. Contrato/límites:
+`nutriline-server/APPOINTMENTS.md`; logs `/tmp/opencode/appointments-*`.
+
+## Menús diarios guardados · API
+
+En el expediente: **Menús diarios → Nuevo menú diario → Revisar antes de guardar
+→ Confirmar y guardar menú**. Captura independiente del R24 y de las consultas,
+sin copia automática de alimentos, nutrientes, equivalencias ni resultados.
+
+- Lista paginada por paciente, detalle, edición con nueva revisión e historial
+  inmutable. Los cambios simultáneos/ficha obsoleta responden 409 sin sobrescribir.
+  Las capturas permanecen en pantalla hasta que el usuario decide descartarlas.
+- Conserva cantidades originales, indicaciones, sustituciones, recomendaciones,
+  seguimiento y filas excluidas como borradores, sin presentarlas como indicaciones.
+  Solo tiempos incluidos requieren preparaciones completas. Hasta 50 filas por
+  tiempo y 80 KB de captura; exceso rechazado, nunca truncado silenciosamente.
+- Guardar requiere confirmación explícita. Una respuesta perdida o no verificable
+  bloquea edición y permite solo el mismo payload/referencia idempotente. No hay
+  reenvío automático. Salir/recargar descarta la captura local; no hay recuperación
+  de borradores después de desmontar. La próxima revisión no agenda una cita.
+- Cada revisión conserva nombre/nacimiento del paciente y cuenta responsable al
+  guardar. El nombre mostrado que se capture manualmente no acredita identidad.
+  Archivo del paciente permite leer, no crear/editar. ADMIN no hereda acceso clínico.
+- **Ver PDF del menú guardado** usa una revisión persistida, no el formulario ni
+  la ficha actual. Copia identificada con ID/revisión; visor/descarga/impresión
+  comparten Blob. No almacena el archivo en el servidor ni equivale a aprobación
+  clínica. PDF de demo/captura sigue siendo un borrador independiente.
+- El autorrelleno de desarrollo solo completa vacíos; conserva filas/exclusiones
+  y no revisa, guarda ni exporta automáticamente. Sin nuevas dependencias ni fotos.
+
+**Activado y verificado:** el reintento con Docker disponible pasó las 42 pruebas
+MySQL aisladas, incluidas las cinco de menús. Después se regeneró Prisma y se
+aplicó únicamente la migración pendiente `20261119090000_daily_menus` en desarrollo,
+con la configuración local existente. Se detuvo la API Docker antigua para
+arrancar la API actualizada con npm en 3001. No se repitió el seed de desarrollo
+ni se reemplazaron credenciales ni se borraron volúmenes. Contrato y procedimiento:
+`nutriline-server/MENUS.md`.
+
+Verificados build/lint de ambos proyectos, 289 pruebas frontend, 138 unitarias
+backend y 27 HTTP e2e (guards/validación reales, persistencia simulada).
+Revisión visual con respuestas ficticias interceptadas a 500/768/1440 px del
+editor y PDF, sin desbordamientos. Revisar no envía; confirmar envía una escritura
+interceptada. Además, se verificó en navegador contra la API/MySQL reales:
+login con cuenta de desarrollo existente → paciente ficticio nuevo → revisión
+sin escritura → menú revisión 1 → edición/revisión 2 → historia intacta → PDF
+de revisión 2 (15 947 bytes, mismo Blob) → recarga y relectura persistida. El
+paciente siguió con cero consultas. Los registros ficticios de esta comprobación
+se conservaron como evidencia; no se tocaron otros expedientes. Evidencia de
+integración: `/tmp/opencode/menus-integration-retry.log`.
+
+## PDF desde la consulta guardada · API
+
+En **Expediente → abrir consulta → Ver PDF de consulta guardada** puedes
+previsualizar, descargar o imprimir el mismo documento. El PDF se genera
+localmente desde la respuesta persistida de esa consulta: no guarda un archivo
+en el servidor, no modifica registros y no toma datos del formulario activo.
+
+- Exporta nombre/nacimiento históricos, contexto, síntomas, notas, medidas,
+  bioquímica transcrita, R24, hábitos, actividades, métodos e interpretaciones.
+  No usa la ficha actual del paciente ni atribuye firma a la cuenta que descarga.
+- Usa exclusivamente los resultados persistidos del servidor: versión, fecha,
+  catálogo, hash de entradas, métodos y estados. No ejecuta cálculos para el PDF.
+  Las coordenadas del somatotipo también son las guardadas. Subtotales del R24
+  permanecen separados de totales completos, y ausencia no se transforma en cero.
+- Las consultas ampliadas anteriores sin motor de servidor exportan su
+  instantánea histórica del cliente, identificada como no verificada por servidor.
+  Las consultas de contrato mínimo exportan solo lo guardado, con ID del paciente
+  y sin inventar nombre, nacimiento ni secciones clínicas adicionales.
+- Versiones desconocidas, resultados incompletos/duplicados o incoherentes con
+  exclusiones bloquean la generación, sin presentar un reporte parcial como completo.
+  Los borradores excluidos no se exportan como hallazgos. No incluye menú ni cita.
+- La copia lleva **CONSULTA GUARDADA**, identificador y procedencia; no se etiqueta
+  como borrador sin guardar, pero conserva advertencias de datos ficticios, sin
+  firma, aprobación clínica ni prescripción. Los PDF abiertos durante la captura
+  continúan siendo borradores locales, independientes del registro persistido.
+- Visor, descarga e impresión comparten un Blob. Se libera al cerrar/desmontar;
+  una generación tardía se descarta. Errores permiten reintentar la misma copia
+  sin modificar la consulta; móvil ofrece apertura en otra pestaña y texto accesible.
+
+Implementación: `SavedConsultationPdf/`, modelo de presentación sin cálculos y
+reutilización de `ReportPdfPreview/` y `PdfReportDocument/`. Sin dependencias nuevas.
+Verificado con 276 pruebas, build/lint y generación real de un PDF multipágina
+con notas extensas. Revisión visual con cuenta/respuesta ficticias interceptadas
+a 500/768/1024/1440 px, sin desbordamientos; ninguna escritura API enviada y sesión
+visual descartada. No sustituye la comprobación contra una consulta de la API real.
 
 ## Autorrelleno para desarrollo
 
@@ -23,14 +379,14 @@ ficticios para probar la interfaz; después debes revisar y continuar manualment
 
 Implementación en `src/components/DevFormTools/`, sin hooks globales ni stores nuevos.
 
-El login sigue la paleta de Stitch y usa `react-icons/lu` y Plus Jakarta Sans
+En modo demo, el login sigue la paleta de Stitch y usa `react-icons/lu` y Plus Jakarta Sans
 alojada localmente. Permite mostrar/ocultar la contraseña. El envío y la
 recuperación solo muestran avisos de vista previa: no autentican, no envían
 credenciales ni las guardan en almacenamiento persistente. No hay lógica de pagos.
 
-## Primera pantalla migrada: pacientes
+## Funciones de demostración: pacientes
 
-Desde el login, usar **Explorar pacientes de demostración**, o abrir
+Con `VITE_DATA_SOURCE=demo`, desde el login usar **Explorar pacientes de demostración**, o abrir
 `http://localhost:5173/dashboard/pacientes`. `/login` vuelve al acceso. Estas rutas son
 solo navegación visual: no hay sesión, permisos simulados ni protección de rutas.
 
@@ -40,21 +396,21 @@ React Router usa `BrowserRouter` en `src/main.tsx`. Las rutas se declaran en
 `src/components/Application/Application.tsx`, sin leer hashes ni condicionales
 por pantalla. Los enlaces usan `Link`/`NavLink` y el layout comparte un `Outlet`.
 
-| Ruta | Vista |
-| --- | --- |
-| `/` | Redirección a `/login` |
-| `/login` | Login de demostración |
-| `/dashboard` | Redirección a `/dashboard/inicio` |
-| `/dashboard/inicio` | Resumen del espacio clínico de demostración |
-| `/dashboard/agenda` | Calendario y citas de demostración, solo en memoria |
-| `/dashboard/consultas` | Historial general con búsqueda, filtros y paginación |
-| `/dashboard/consultas/:consultationId` | Detalle de una consulta de demostración |
-| `/dashboard/pacientes` | Directorio con layout compartido |
-| `/dashboard/pacientes/nuevo` | Formulario y revisión de registro (sin guardado) |
-| `/dashboard/pacientes/:patientId` | Expediente e historial de demostración |
-| `/dashboard/pacientes/:patientId/editar` | Edición y revisión de cambios sin guardado |
-| `/dashboard/pacientes/:patientId/consultas/nueva` | Nueva consulta y revisión sin guardado |
-| Cualquier otra | Página no encontrada |
+| Ruta                                              | Vista                                                |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| `/`                                               | Redirección a `/login`                               |
+| `/login`                                          | Login de demostración                                |
+| `/dashboard`                                      | Redirección a `/dashboard/inicio`                    |
+| `/dashboard/inicio`                               | Resumen del espacio clínico de demostración          |
+| `/dashboard/agenda`                               | Calendario y citas de demostración, solo en memoria  |
+| `/dashboard/consultas`                            | Historial general con búsqueda, filtros y paginación |
+| `/dashboard/consultas/:consultationId`            | Detalle de una consulta de demostración              |
+| `/dashboard/pacientes`                            | Directorio con layout compartido                     |
+| `/dashboard/pacientes/nuevo`                      | Formulario y revisión de registro (sin guardado)     |
+| `/dashboard/pacientes/:patientId`                 | Expediente e historial de demostración               |
+| `/dashboard/pacientes/:patientId/editar`          | Edición y revisión de cambios sin guardado           |
+| `/dashboard/pacientes/:patientId/consultas/nueva` | Nueva consulta y revisión sin guardado               |
+| Cualquier otra                                    | Página no encontrada                                 |
 
 Vite (`npm run dev` y `npm run preview`) ya sirve la SPA al abrir o recargar una
 ruta interna. En producción el alojamiento debe hacer lo mismo: devolver
@@ -499,19 +855,30 @@ está en hooks locales. Los hooks globales proporcionados por el usuario se
 mantienen; no se añadieron hooks globales nuevos.
 
 ```tsx
-import { Form } from 'informed'
-import Input from './components/Input'
-import DatePicker from './components/DatePicker'
+import { Form } from 'informed';
+import Input from './components/Input';
+import DatePicker from './components/DatePicker';
 
 export default function Example() {
-  return (
-    <Form>
-      <Input identifier="fullName" label="Nombre" required />
-      <DatePicker field="birthDate" label="Nacimiento" />
-      <DatePicker field="occurredAt" label="Atención" mode="datetime" />
-      <button type="submit">Guardar</button>
-    </Form>
-  )
+    return (
+        <Form>
+            <Input
+                identifier="fullName"
+                label="Nombre"
+                required
+            />
+            <DatePicker
+                field="birthDate"
+                label="Nacimiento"
+            />
+            <DatePicker
+                field="occurredAt"
+                label="Atención"
+                mode="datetime"
+            />
+            <button type="submit">Guardar</button>
+        </Form>
+    );
 }
 ```
 
@@ -529,7 +896,50 @@ esto no desactiva la comprobación de tipos del proyecto.
 
 Las utilidades de validación copiadas son auxiliares heredados: no sustituyen
 las reglas, permisos ni validaciones del backend. No se migró su lógica a una
-política clínica ni se habilitaron flujos de recuperación/creación de cuentas.
+política clínica. La recuperación usa el contrato específico de autenticación;
+no existe creación pública de cuentas.
+
+## Inicio conectado (modo API)
+
+`/dashboard/inicio` consulta `GET /api/v1/dashboard`. Requiere reiniciar el backend
+con el código actualizado; no requiere migración, seed ni cambios de credenciales.
+
+- Solo el nutriólogo autenticado con perfil puede leer su resumen; ADMIN no
+  hereda acceso clínico. Caché TanStack Query separada por cuenta.
+- Totales de pacientes activos/archivados, consultas guardadas (también de
+  archivados), activos sin primera consulta y citas futuras programadas/confirmadas.
+  Las citas nunca cuentan como consultas. No hay límite temporal para los totales.
+- Actividad reciente: cinco últimas consultas por **fecha de registro**, no por
+  fecha clínica; enlaza al detalle persistido. Se indican ambas fechas y los
+  nombres actuales del directorio. No es un registro de auditoría de todas las acciones.
+- Próximas cinco citas ordenadas por inicio; incluye archivados para no ocultar
+  compromisos. Cada lista declara cuántos elementos muestra y su total.
+- Un único snapshot transaccional RepeatableRead en MySQL, fecha de actualización
+  del servidor, horarios en la zona del navegador y botón de actualización manual.
+  Lectura nueva al regresar al inicio. No es un resumen en tiempo real.
+- Carga temática nutricional, vacíos explícitos, rechazo de respuestas incompletas
+  y error con reintento. Un fallo de actualización oculta los indicadores previos;
+  jamás los reemplaza por ceros ni datos demo.
+- Verificados build/lint de ambos proyectos, 307 pruebas frontend, 148 unitarias
+  backend, 32 HTTP y 59 integraciones MySQL aisladas. Las integraciones nuevas
+  comprueban permisos, aislamiento, orden, totales y separación de citas/consultas.
+
+## Contraseñas conectadas (modo API)
+
+- Desde login, «¿Olvidaste tu contraseña?» abre `/recuperar-contrasena`.
+  La respuesta no revela si existe la cuenta. El enlace de un solo uso vence en
+  15 minutos; `/restablecer-contrasena` exige capturar y confirmar la nueva clave.
+- «Cambiar contraseña» en la navegación abre `/seguridad` y exige la actual.
+  Ambas operaciones cierran todas las sesiones de esa cuenta, sin alterar datos
+  clínicos. Nueva clave de 12–128 caracteres; nunca se recorta ni persiste localmente.
+- No hay envío/cambio automático al abrir enlaces ni reintentos de escrituras.
+  Ante resultado incierto se orienta a iniciar sesión o pedir otro enlace.
+- Correo de desarrollo disponible exclusivamente en http://localhost:8025
+  (Mailpit), sin enviar correos reales. Configuración y migración en el backend,
+  `AUTH.md`. Producción requiere configurar un proveedor SMTP real.
+- Verificación: formularios, contratos HTTP, MySQL aislado y navegador real con
+  una cuenta ficticia nueva, desactivada al terminar. Cuentas existentes intactas.
+  En modo demo la función no simula correo ni cambios de credenciales.
 
 ## Estilos: Tailwind CSS + CSS Modules
 
@@ -541,21 +951,38 @@ archivos `*.module.css` y referenciar ese CSS global para habilitar `@apply`:
 @reference "../../index.css";
 
 .button {
-  @apply rounded-lg px-4 py-2 font-medium;
+    @apply rounded-lg px-4 py-2 font-medium;
 }
 ```
 
 ```tsx
-import styles from './Button.module.css'
+import styles from './Button.module.css';
 
 export default function Button() {
-  return <button className={styles.button}>Guardar</button>
+    return <button className={styles.button}>Guardar</button>;
 }
 ```
 
 Ajustar la ruta de `@reference` según la ubicación del módulo. No importar
 `tailwindcss` dentro de cada módulo: `@reference` comparte las definiciones
 sin duplicar el CSS global. Ejemplo funcionando: `src/App.module.css`.
+
+### Paginación, confirmaciones y fechas
+
+- `src/components/Pagination/` unifica directorios, historial, menús y selectores
+  de pacientes. Incluye rango/total, páginas numeradas acotadas, extremos,
+  puntos suspensivos y vista compacta móvil. Bloquea cambios mientras carga;
+  los filtros y solicitudes siguen en los hooks locales de cada pantalla.
+- `src/components/Dialog/confirmDiscard.ts` usa SweetAlert2 para salir sin guardar
+  de menús y citas. Cancelar recibe el foco inicial; Escape conserva la captura.
+  El diálogo padre no procesa los clics ni las teclas de la confirmación superior.
+  No escribe ni reintenta operaciones. Desmontar el editor aborta su confirmación.
+  El aviso `beforeunload` al cerrar/recargar la pestaña sigue siendo nativo por
+  restricción del navegador; los demás diálogos propios se conservan.
+- `src/utils/dateTime.ts` presenta zonas legibles y fechas locales en español,
+  sin convertirlas a la zona del navegador ni alterar datos persistidos. Ejemplo:
+  `Ciudad de México` y `5 de noviembre de 2026, 10:15 h`. La evaluación y el PDF
+  conservan los identificadores IANA y los valores originales en sus datos fuente.
 
 ## Verificación
 
@@ -599,59 +1026,57 @@ If you are developing a production application, we recommend updating the config
 
 ```js
 export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+    globalIgnores(['dist']),
+    {
+        files: ['**/*.{ts,tsx}'],
+        extends: [
+            // Other configs...
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+            // Remove tseslint.configs.recommended and replace with this
+            tseslint.configs.recommendedTypeChecked,
+            // Alternatively, use this for stricter rules
+            tseslint.configs.strictTypeChecked,
+            // Optionally, add this for stylistic rules
+            tseslint.configs.stylisticTypeChecked
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+            // Other configs...
+        ],
+        languageOptions: {
+            parserOptions: {
+                project: ['./tsconfig.node.json', './tsconfig.app.json'],
+                tsconfigRootDir: import.meta.dirname
+            }
+            // other options...
+        }
+    }
+]);
 ```
 
 You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
 // eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+import reactX from 'eslint-plugin-react-x';
+import reactDom from 'eslint-plugin-react-dom';
 
 export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+    globalIgnores(['dist']),
+    {
+        files: ['**/*.{ts,tsx}'],
+        extends: [
+            // Other configs...
+            // Enable lint rules for React
+            reactX.configs['recommended-typescript'],
+            // Enable lint rules for React DOM
+            reactDom.configs.recommended
+        ],
+        languageOptions: {
+            parserOptions: {
+                project: ['./tsconfig.node.json', './tsconfig.app.json'],
+                tsconfigRootDir: import.meta.dirname
+            }
+            // other options...
+        }
+    }
+]);
 ```

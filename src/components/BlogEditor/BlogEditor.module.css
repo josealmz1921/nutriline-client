@@ -2,12 +2,12 @@
 
 .editor {
     @apply w-full;
-    border: 1px solid #cbd3c9;
+    border: 1px solid var(--control-border);
     border-radius: 0.75rem;
     background: white;
     padding: 1.5rem 3.5rem;
     min-height: 320px;
-    color: #28362b;
+    color: var(--text);
 }
 
 .editor :global(.ce-block__content),

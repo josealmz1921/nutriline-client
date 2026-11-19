@@ -1,1 +1,1 @@
-export { default } from './InitialAssessmentFields'
+export { default } from './InitialAssessmentFields';

@@ -23,7 +23,7 @@
     padding-right: 12px;
 
     background-color: #ffffff;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--control-border);
     border-radius: 9999px;
 
     font-size: 0.875rem;
@@ -52,7 +52,7 @@
 
 .datePickerError {
     font-size: 0.75rem;
-    color: #ef4444;
+    color: #dc2626;
 }
 
 .icon {
@@ -65,5 +65,9 @@
     top: 50%;
     transform: translateY(-50%);
 }
-.invalid { @apply border-red-500; }
-.valid { @apply border-gray-300; }
+.invalid {
+    @apply border-red-500;
+}
+.valid {
+    @apply border-gray-300;
+}

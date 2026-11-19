@@ -1,5 +1,5 @@
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom';
 
 export function useConsultationRegistration() {
-  return useParams<{ patientId: string }>()
+    return useParams<{ patientId: string }>();
 }

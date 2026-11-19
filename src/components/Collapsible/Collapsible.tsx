@@ -1,21 +1,16 @@
-import styles from './Collapsible.module.css'
-import type {CollapsibleProps} from './types'
-import { useCollapsible } from './useCollapsible'
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";  
-import clsx from 'clsx'
+import styles from './Collapsible.module.css';
+import type { CollapsibleProps } from './types';
+import { useCollapsible } from './useCollapsible';
+import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import clsx from 'clsx';
 
 const Collapsible = (props: CollapsibleProps) => {
-    const {
-        title,
-        children,
-        classes: propClasses,
-        type
-    } = props
+    const { title, children, classes: propClasses, type } = props;
 
-    const classes = {...styles, ...propClasses}
-    const { open, toggle, panelId } = useCollapsible(props)
+    const classes = { ...styles, ...propClasses };
+    const { open, toggle, panelId } = useCollapsible(props);
 
-    const alternativeStyle = type === "comments" ? classes.comments : null;
+    const alternativeStyle = type === 'comments' ? classes.comments : null;
 
     return (
         <div className={`${classes.container} ${alternativeStyle}`}>
@@ -35,15 +30,12 @@ const Collapsible = (props: CollapsibleProps) => {
             <div
                 id={panelId}
                 hidden={!open}
-                className={clsx(
-                    classes.panel,
-                    !open && classes.panelHidden
-                )}
+                className={clsx(classes.panel, !open && classes.panelHidden)}
             >
                 {children}
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default Collapsible
+export default Collapsible;

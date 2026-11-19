@@ -1,3 +1,6 @@
 @reference "../../index.css";
 
-.form { @apply min-w-0 rounded-2xl border bg-white; border-color: #e4eadd; }
+.form {
+    @apply min-w-0 rounded-2xl border bg-white;
+    border-color: var(--border);
+}

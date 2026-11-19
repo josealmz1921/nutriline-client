@@ -1,0 +1,57 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0;
+    color: var(--text);
+}
+.root header {
+    @apply flex flex-wrap items-center justify-between gap-4;
+}
+.root h1 {
+    @apply my-4 text-2xl font-semibold;
+}
+.root h2 {
+    @apply text-lg font-semibold;
+}
+.root p {
+    @apply my-4 text-xs leading-6 whitespace-pre-wrap break-words;
+    color: var(--text-secondary);
+}
+.root button {
+    @apply my-2 mr-2 min-h-11 rounded-lg border px-4 py-2 text-xs;
+    background: var(--brand-soft);
+    border-color: var(--control-border);
+}
+.root button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.root button[aria-pressed='true'] {
+    background: var(--brand);
+    color: white;
+}
+.filters {
+    @apply my-5 grid gap-4 sm:grid-cols-2;
+}
+.root label {
+    @apply flex min-w-0 flex-col gap-2 text-xs;
+}
+.root input,
+.root select {
+    @apply min-h-11 min-w-0 rounded-lg border bg-white px-3 py-2 text-sm;
+    border-color: var(--control-border);
+}
+.toolbar {
+    @apply my-4 flex flex-wrap items-center gap-3;
+}
+.list {
+    @apply my-4 space-y-3;
+}
+.list button {
+    @apply flex w-full flex-col items-start gap-3 rounded-xl bg-white p-5 text-left text-sm;
+}
+.list strong {
+    @apply text-lg font-semibold;
+    color: var(--text);
+}
+.legend {
+    @apply my-5 flex flex-wrap gap-4 text-xs;
+}

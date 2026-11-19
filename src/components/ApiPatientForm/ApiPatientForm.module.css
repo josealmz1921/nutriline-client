@@ -1,0 +1,115 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0;
+    color: var(--text);
+}
+.root h1 {
+    @apply my-3 text-2xl font-semibold;
+}
+.root header > p {
+    @apply text-xs font-semibold tracking-wider;
+    color: var(--text-secondary);
+}
+.root header > span {
+    @apply text-sm leading-6;
+    color: var(--text-secondary);
+}
+.back {
+    @apply my-4 inline-flex min-h-11 items-center text-xs underline;
+    color: var(--text-secondary);
+}
+.note {
+    @apply my-5 rounded-xl p-4 text-xs leading-6;
+    background: var(--brand-soft);
+    color: var(--text-secondary);
+}
+.form {
+    @apply my-6 min-w-0 rounded-2xl border bg-white p-5 md:p-8;
+    border-color: var(--border);
+}
+.editable {
+    @apply min-w-0 border-0 p-0;
+}
+.complementary {
+    @apply my-7 min-w-0 border-0 p-0;
+}
+.complementary legend {
+    @apply mb-3 text-sm font-semibold;
+}
+.complementary > p {
+    @apply mb-5 text-xs leading-6;
+    color: var(--text-secondary);
+}
+.selects {
+    @apply grid min-w-0 items-start gap-6 md:grid-cols-2;
+}
+.editable > button,
+.review button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border px-5 py-3 text-xs font-semibold;
+    border-color: var(--control-border);
+    color: var(--brand);
+}
+.selectInput {
+    @apply grid min-h-12 w-full items-center rounded-xl border bg-white text-left text-sm;
+    grid-template-columns: minmax(0, 1fr) 34px;
+    border-color: var(--control-border);
+    color: var(--text);
+}
+.selectLabel {
+    @apply mb-2 block text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.optionActive {
+    background: var(--brand-soft);
+}
+.optionSelected {
+    background: var(--brand);
+    color: white;
+}
+.root .primary,
+.review .primary {
+    background: var(--brand);
+    color: white;
+    border-color: var(--brand);
+}
+.root button:disabled,
+.review button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.root :focus-visible,
+.review :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+.message {
+    @apply my-5 rounded-xl border p-4 text-xs leading-6 break-words;
+    border-color: #d3bba5;
+    color: #7b4937;
+    background: #fff8ef;
+}
+.review {
+    @apply min-w-0;
+    color: var(--text);
+}
+.review h2 {
+    @apply mb-3 text-xl font-semibold;
+}
+.review > p {
+    @apply mb-5 text-xs leading-6;
+}
+.review dl {
+    @apply my-5 grid min-w-0 gap-4;
+}
+.review dl > div {
+    @apply border-b pb-3;
+    border-color: var(--border);
+}
+.review dt {
+    @apply mb-2 text-xs font-semibold;
+}
+.review dd {
+    @apply mt-2 text-sm break-words;
+}
+.actions {
+    @apply mt-5 flex flex-wrap gap-3;
+}

@@ -1,0 +1,131 @@
+@reference "../../index.css";
+
+.heading {
+    @apply flex flex-wrap items-center justify-between gap-5;
+}
+.heading > div > p {
+    @apply mb-2 text-xs font-semibold tracking-wider text-[var(--text-secondary)];
+}
+.heading h1 {
+    @apply text-3xl font-bold tracking-tight text-[var(--text)] outline-none;
+}
+.heading span {
+    @apply mt-3 block text-sm leading-7 text-[var(--text-secondary)];
+}
+.primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 text-xs font-semibold text-white hover:bg-[var(--brand-hover)];
+}
+.primary svg {
+    @apply size-4;
+}
+.note {
+    @apply mt-6 rounded-lg border border-[var(--border)] bg-[var(--brand-soft)] p-3 text-xs leading-6 text-[var(--text-secondary)];
+}
+.metrics {
+    @apply mt-6 grid grid-cols-3 gap-4;
+}
+.controls {
+    @apply mt-7;
+}
+.toolbar {
+    @apply grid items-end gap-4;
+    grid-template-columns: minmax(0, 1fr) 220px;
+}
+.field {
+    @apply flex min-w-0 flex-col gap-2;
+}
+.label {
+    @apply text-xs font-semibold text-[var(--brand)];
+}
+.input {
+    @apply h-12 w-full min-w-0 rounded-xl border border-[var(--control-border)] bg-white px-3 text-sm text-[var(--text)] outline-none;
+}
+.input.hasBefore {
+    @apply pl-10;
+}
+.selectInput {
+    @apply grid h-12 w-full grid-cols-[1fr_34px] items-center rounded-xl border border-[var(--control-border)] bg-white text-sm text-[var(--text)] outline-none;
+}
+.input:focus,
+.selectInput:focus {
+    @apply border-[var(--brand)];
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.filters {
+    @apply mt-5 grid grid-cols-4 items-end gap-4;
+}
+.reset {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--brand-soft)];
+}
+.timezone {
+    @apply mt-3 text-xs leading-6 text-[var(--text-muted)];
+}
+.results {
+    @apply mt-6 overflow-hidden rounded-2xl border border-[var(--border)] bg-white;
+}
+.results > h2 {
+    @apply p-5 text-xl font-semibold text-[var(--text)];
+}
+.results > p {
+    @apply px-5 py-4 text-xs leading-6;
+}
+.results > p[role='alert'] {
+    @apply text-red-700;
+}
+.pagination {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-soft)] px-5 py-4;
+}
+.pagination p,
+.pagination span,
+.patientPages span {
+    @apply text-xs text-[var(--text-muted)];
+}
+.pagination nav,
+.patientPages {
+    @apply flex flex-wrap items-center gap-3;
+}
+.pagination button,
+.patientPages button {
+    @apply min-h-11 rounded-lg border border-[var(--border)] p-2 text-xs text-[var(--text-secondary)] enabled:hover:bg-[var(--brand-soft)] disabled:cursor-not-allowed disabled:opacity-40;
+}
+.patientChoice {
+    @apply min-w-0 px-6 pt-14 pb-7;
+}
+.patientChoice h2 {
+    @apply text-xl font-semibold text-[var(--text)];
+}
+.patientChoice p {
+    @apply my-4 text-xs leading-7 text-[var(--text-muted)];
+}
+.patientChoice ul {
+    @apply my-4 grid gap-2;
+}
+.patient {
+    @apply flex min-h-11 w-full flex-col items-start gap-1 rounded-lg border border-[var(--border)] p-3 text-left text-sm text-[var(--text)] enabled:hover:bg-[var(--brand-soft)] disabled:opacity-40;
+    overflow-wrap: anywhere;
+}
+.patient span {
+    @apply text-xs text-[var(--text-muted)];
+}
+.patientChoice > a {
+    @apply mt-4 inline-flex min-h-11 items-center text-sm text-[var(--brand)] underline;
+}
+@media (max-width: 1100px) {
+    .filters {
+        @apply grid-cols-2;
+    }
+}
+@media (max-width: 700px) {
+    .metrics,
+    .toolbar {
+        @apply grid-cols-1;
+    }
+    .heading h1 {
+        @apply text-2xl;
+    }
+}
+@media (max-width: 400px) {
+    .filters {
+        @apply grid-cols-1;
+    }
+}

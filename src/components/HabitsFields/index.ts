@@ -1,1 +1,1 @@
-export { default } from './HabitsFields'
+export { default } from './HabitsFields';

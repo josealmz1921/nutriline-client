@@ -1,1 +1,1 @@
-export { default } from './WorkspaceHome'
+export { default } from './WorkspaceHome';

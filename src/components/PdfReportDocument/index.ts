@@ -1,1 +1,1 @@
-export { default } from './PdfReportDocument'
+export { default } from './PdfReportDocument';

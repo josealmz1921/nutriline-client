@@ -1,1 +1,1 @@
-export { default } from './AgendaCalendar'
+export { default } from './AgendaCalendar';

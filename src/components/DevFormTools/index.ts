@@ -1,1 +1,1 @@
-export { default } from './DevFormTools'
+export { default } from './DevFormTools';

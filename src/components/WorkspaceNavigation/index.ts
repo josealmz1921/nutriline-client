@@ -1,1 +1,1 @@
-export { default } from './WorkspaceNavigation'
+export { default } from './WorkspaceNavigation';

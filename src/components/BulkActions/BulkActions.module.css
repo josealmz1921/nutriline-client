@@ -26,8 +26,8 @@
 .buttonOutlinePrimary {
     display: flex;
     justify-content: space-between;
-    border: 1px solid #3b82f6;
-    color: #2563eb;
+    border: 1px solid var(--brand);
+    color: var(--brand);
     background: transparent;
 }
 
@@ -40,7 +40,7 @@
     font-weight: 700;
     border-radius: 9999px;
     background: white;
-    color: #2563eb;
+    color: var(--brand);
 }
 
 .buttonOutlineDanger {
@@ -66,7 +66,7 @@
 .buttonOutlineGray {
     display: flex;
     justify-content: space-between;
-    border: 1px solid #9ca3af;
+    border: 1px solid var(--control-border);
     color: #374151;
     background: white;
 }
@@ -110,7 +110,7 @@
     margin-right: -0.25rem;
     height: 1.25rem;
     width: 1.25rem;
-    color: #6b7280;
+    color: var(--text-muted);
 }
 
 .items {
@@ -143,11 +143,11 @@
 }
 
 .actionButton:not(:last-child) {
-    border-bottom: 1px solid var(--input-color, #d1d5db);
+    border-bottom: 1px solid var(--input-color, var(--control-border));
 }
 
 .actionButton:last-child {
-    color: var(--input-color, #6b7280);
+    color: var(--input-color, var(--text-muted));
 }
 
 .activeAction {

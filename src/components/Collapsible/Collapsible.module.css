@@ -52,4 +52,6 @@
 .comments .panel {
     background: var(--comments-block-color);
 }
-.icon svg { @apply size-4; }
+.icon svg {
+    @apply size-4;
+}

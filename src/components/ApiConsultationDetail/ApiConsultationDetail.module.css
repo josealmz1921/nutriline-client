@@ -1,0 +1,66 @@
+@reference "../../index.css";
+.root {
+    @apply mt-6 min-w-0 rounded-2xl border bg-white p-5 sm:p-7;
+    border-color: var(--border);
+    color: var(--text);
+}
+.root h2 {
+    @apply mb-5 text-2xl font-semibold;
+}
+.root h3 {
+    @apply mt-7 mb-3 text-lg font-semibold;
+}
+.root p {
+    @apply my-4 text-sm leading-7 whitespace-pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+.heading > p {
+    @apply mb-2 text-xs font-semibold tracking-wider;
+    color: var(--text-secondary);
+}
+.root dl {
+    @apply grid min-w-0 gap-6 sm:grid-cols-2;
+}
+.root dt {
+    @apply mb-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.root dd {
+    @apply m-0 text-sm leading-7;
+    overflow-wrap: anywhere;
+}
+.overview {
+    @apply rounded-xl border p-5;
+    background: var(--brand-tint);
+    border-color: var(--border);
+}
+.overview dd {
+    @apply font-semibold;
+}
+.root .reason {
+    @apply text-lg font-medium;
+}
+.root .notice {
+    @apply rounded-xl p-4 text-xs leading-6;
+    background: var(--brand-tint);
+    color: var(--text-secondary);
+}
+.technical {
+    @apply mt-6 border-t pt-4;
+    border-color: var(--border);
+}
+.technical summary {
+    @apply w-fit cursor-pointer text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.technical dl {
+    @apply mt-4;
+}
+.technical dd {
+    @apply text-xs;
+}
+.root > a {
+    @apply mt-5 inline-flex min-h-12 items-center text-xs font-semibold underline;
+    color: var(--brand);
+}

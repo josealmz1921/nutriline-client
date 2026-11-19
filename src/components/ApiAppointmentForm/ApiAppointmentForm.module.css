@@ -1,0 +1,38 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0;
+}
+.root h2 {
+    @apply my-4 text-lg font-semibold;
+}
+.root p {
+    @apply my-4 text-xs leading-6 whitespace-pre-wrap break-words;
+}
+.root fieldset {
+    @apply min-w-0;
+}
+.root form {
+    @apply space-y-5;
+}
+.root label {
+    @apply flex min-w-0 flex-col gap-2 text-xs;
+}
+.root input[type='search'] {
+    @apply min-h-11 rounded-lg border p-3;
+    border-color: var(--control-border);
+}
+.root button {
+    @apply my-2 mr-2 min-h-11 max-w-full rounded-lg border px-3 py-2 text-xs break-words;
+    background: var(--brand-soft);
+    border-color: var(--control-border);
+}
+.root button[aria-pressed='true'] {
+    background: var(--brand);
+    color: white;
+}
+.root button:disabled {
+    @apply opacity-50;
+}
+.root nav {
+    @apply flex flex-wrap items-center;
+}

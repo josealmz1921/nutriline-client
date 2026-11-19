@@ -1,1 +1,1 @@
-export { default } from './RecallPreparation'
+export { default } from './RecallPreparation';

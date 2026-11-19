@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 export type DialogProps = {
     isOpen: boolean;
@@ -6,5 +6,5 @@ export type DialogProps = {
     ariaLabel?: string;
     wide?: boolean;
     onClose: () => void;
-}
+};
 export type UseDialogProps = Pick<DialogProps, 'onClose' | 'isOpen'>;

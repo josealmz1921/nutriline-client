@@ -1,15 +1,15 @@
 // components/Portal.tsx
-import { createPortal } from "react-dom";
+import { createPortal } from 'react-dom';
 
 type PortalProps = {
-  children: React.ReactNode;
-  container?: Element;
+    children: React.ReactNode;
+    container?: Element;
 };
 
 function Portal({ children, container }: PortalProps) {
-  if (typeof document === 'undefined') return null;
+    if (typeof document === 'undefined') return null;
 
-  return createPortal(children, container ?? document.body);
+    return createPortal(children, container ?? document.body);
 }
 
 export default Portal;

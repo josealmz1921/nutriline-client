@@ -1,5 +1,5 @@
 /* Styles */
-import styles from "./Checkbox.module.css";
+import styles from './Checkbox.module.css';
 import { Checkbox as InformedCheckbox } from 'informed';
 import Message from '../Message';
 import type { CallbackFunction } from '../Input/types';
@@ -12,11 +12,19 @@ interface InputProps {
     validate?: CallbackFunction;
 }
 
-function Checkbox({identifier, label, disabled, required, validate}: InputProps) {
-
+function Checkbox({
+    identifier,
+    label,
+    disabled,
+    required,
+    validate
+}: InputProps) {
     return (
         <div className={styles.root}>
-            <label htmlFor={identifier} className={styles.label}>
+            <label
+                htmlFor={identifier}
+                className={styles.label}
+            >
                 {label}
             </label>
             <label
@@ -27,7 +35,7 @@ function Checkbox({identifier, label, disabled, required, validate}: InputProps)
                 className={styles.input}
                 id={identifier}
                 name={identifier}
-                type={"checkbox"}
+                type={'checkbox'}
                 disabled={disabled}
                 required={required}
                 validate={validate}
@@ -38,7 +46,6 @@ function Checkbox({identifier, label, disabled, required, validate}: InputProps)
             <Message field={identifier} />
         </div>
     );
-
 }
 
-export default Checkbox
+export default Checkbox;

@@ -1,0 +1,20 @@
+@reference "../../index.css";
+.root {
+    @apply flex min-h-[70dvh] flex-col items-center justify-center gap-4 px-6 py-12 text-center;
+    background: var(--brand-tint);
+    color: var(--text);
+}
+.root strong {
+    @apply text-xl font-semibold;
+}
+.root p {
+    @apply text-sm leading-6;
+}
+.root > span {
+    @apply text-xs leading-6;
+    color: var(--text-secondary);
+}
+.illustration {
+    @apply size-32 p-6;
+    color: var(--brand);
+}

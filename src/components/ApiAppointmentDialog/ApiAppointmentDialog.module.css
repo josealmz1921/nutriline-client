@@ -1,0 +1,121 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0 p-6 sm:p-8;
+    color: var(--text);
+}
+.root h2 {
+    @apply mb-5 pr-10 text-lg font-semibold;
+}
+.root h3 {
+    @apply mb-4 text-2xl leading-snug font-semibold;
+    overflow-wrap: anywhere;
+}
+.root p {
+    @apply my-4 text-sm leading-7 whitespace-pre-wrap;
+    overflow-wrap: anywhere;
+}
+.root button,
+.root a {
+    @apply mt-4 mr-2 inline-flex min-h-12 items-center justify-center rounded-xl border px-4 py-3 text-xs font-semibold;
+    background: var(--surface);
+    border-color: var(--control-border);
+    color: var(--brand);
+}
+.root button:hover,
+.root a:hover {
+    background: var(--brand-soft);
+}
+.root button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.heading {
+    @apply mb-6;
+}
+.heading h2 {
+    @apply mb-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.heading h3 {
+    @apply mb-3;
+}
+.status {
+    @apply inline-flex rounded-full border px-3 py-1 text-xs font-semibold;
+    background: var(--brand-soft);
+    border-color: var(--control-border);
+    color: var(--brand);
+}
+.status[data-status='cancelled'] {
+    background: #fff1f2;
+    border-color: #b96a78;
+    color: #9f1239;
+}
+.status[data-status='noShow'] {
+    background: #fff7ed;
+    border-color: #b58450;
+    color: #9a3412;
+}
+.schedule {
+    @apply mb-6 grid gap-5 rounded-xl border p-5 sm:grid-cols-2;
+    background: var(--brand-tint);
+    border-color: var(--border);
+}
+.root dt {
+    @apply mb-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.root dd {
+    @apply m-0 text-sm leading-7 whitespace-pre-wrap;
+    overflow-wrap: anywhere;
+}
+.schedule dd {
+    @apply text-lg font-semibold;
+    color: var(--text);
+}
+.schedule .hours {
+    @apply text-2xl font-semibold tracking-tight;
+}
+.schedule .endDate {
+    @apply mt-2 text-xs font-normal;
+}
+.description {
+    @apply grid gap-6;
+}
+.root .notice {
+    @apply mt-6 rounded-xl p-4 text-xs leading-6;
+    background: var(--brand-tint);
+    color: var(--text-secondary);
+}
+.technical {
+    @apply mt-6 border-t pt-4;
+    border-color: var(--border);
+}
+.technical summary {
+    @apply w-fit cursor-pointer text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.technical dl {
+    @apply mt-4 grid gap-4;
+}
+.technical dd {
+    @apply text-xs;
+}
+.actions {
+    @apply mt-2 flex flex-wrap;
+}
+.root .primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: white;
+}
+.root .primary:hover {
+    background: var(--brand-hover);
+}
+.root .danger {
+    color: #9f1239;
+    border-color: #b96a78;
+}
+@media (max-width: 400px) {
+    .root {
+        @apply p-5;
+    }
+}

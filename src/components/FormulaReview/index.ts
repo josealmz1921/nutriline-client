@@ -1,1 +1,1 @@
-export { default } from './FormulaReview'
+export { default } from './FormulaReview';

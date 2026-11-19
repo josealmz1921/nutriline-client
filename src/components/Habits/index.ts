@@ -1,1 +1,1 @@
-export { default } from './Habits'
+export { default } from './Habits';

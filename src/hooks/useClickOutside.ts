@@ -1,10 +1,10 @@
-import { useEffect } from "react";
-import { type UseClickOutsideProps } from "@/src/types/hooksTypes";
+import { useEffect } from 'react';
+import { type UseClickOutsideProps } from '@/src/types/hooksTypes';
 
 export const useClickOutside = ({
     ref,
     callback,
-    enabled = true,
+    enabled = true
 }: UseClickOutsideProps) => {
     useEffect(() => {
         if (!enabled) return;
@@ -16,12 +16,12 @@ export const useClickOutside = ({
             }
         };
 
-        document.addEventListener("mousedown", handleClick);
-        document.addEventListener("touchstart", handleClick);
+        document.addEventListener('mousedown', handleClick);
+        document.addEventListener('touchstart', handleClick);
 
         return () => {
-            document.removeEventListener("mousedown", handleClick);
-            document.removeEventListener("touchstart", handleClick);
+            document.removeEventListener('mousedown', handleClick);
+            document.removeEventListener('touchstart', handleClick);
         };
     }, [ref, callback, enabled]);
 };

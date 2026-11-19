@@ -9,20 +9,20 @@ Vite y Tailwind CSS 4. No asumir que el cliente usa Next.js.
 - Cada componente tiene su propia carpeta en PascalCase, con el mismo nombre
   que el componente. Respetar esta estructura:
 
-  ```text
-  NombreDelComponente/
-  ├── index.ts
-  ├── NombreDelComponente.tsx
-  ├── NombreDelComponente.module.css
-  └── useNombreDelComponente.ts
-  ```
+    ```text
+    NombreDelComponente/
+    ├── index.ts
+    ├── NombreDelComponente.tsx
+    ├── NombreDelComponente.module.css
+    └── useNombreDelComponente.ts
+    ```
 
 - `index.ts` solo reexporta por defecto el componente; no contiene JSX,
   implementación ni lógica:
 
-  ```ts
-  export { default } from './NombreDelComponente'
-  ```
+    ```ts
+    export { default } from './NombreDelComponente';
+    ```
 
 - Definir el componente y su exportación por defecto en
   `NombreDelComponente.tsx`. Importarlo desde su carpeta.
@@ -66,13 +66,13 @@ Vite y Tailwind CSS 4. No asumir que el cliente usa Next.js.
 - Añadir `@reference` al CSS global `src/index.css`, con la ruta relativa
   correspondiente a la ubicación del módulo:
 
-  ```css
-  @reference "../../index.css";
+    ```css
+    @reference "../../index.css";
 
-  .container {
-    @apply flex flex-col;
-  }
-  ```
+    .container {
+        @apply flex flex-col;
+    }
+    ```
 
 - Importar Tailwind con `@import "tailwindcss"` solo en el CSS global.
   `@reference` permite usar sus definiciones sin duplicar ese CSS en cada módulo.
@@ -83,3 +83,10 @@ Vite y Tailwind CSS 4. No asumir que el cliente usa Next.js.
   todo el starter ni añadir funcionalidades ajenas a la solicitud automáticamente.
 - Antes de dar por verificado un cambio funcional, ejecutar `npm run build`
   y `npm run lint`, e informar si no pueden ejecutarse.
+
+## Pruebas
+
+- Durante el desarrollo, ejecuta solo los tests existentes del módulo afectado y en modo no interactivo.
+- Muestra el resumen de la ejecución y el primer error relevante. Consulta el log completo si hace falta para diagnosticarlo.
+- Ejecuta la suite completa una vez al final si el cambio afecta lógica compartida o el proyecto lo requiere.
+- Si una prueba falla, identifica la causa antes de volver a ejecutarla.

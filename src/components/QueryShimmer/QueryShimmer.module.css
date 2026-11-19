@@ -1,0 +1,59 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0 rounded-2xl border bg-white p-6;
+    border-color: var(--border);
+}
+.root p {
+    @apply mb-6 text-xs;
+    color: var(--text-secondary);
+}
+.rows,
+.record {
+    @apply grid min-w-0 gap-6;
+}
+.record {
+    @apply md:grid-cols-3;
+}
+.row {
+    @apply flex min-w-0 items-center gap-4;
+}
+.row > div {
+    @apply flex min-w-0 flex-1 flex-col gap-3;
+}
+.avatar,
+.line,
+.short {
+    @apply block rounded-lg;
+    background: linear-gradient(
+        100deg,
+        var(--brand-soft) 20%,
+        var(--brand-tint) 40%,
+        var(--brand-soft) 60%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+}
+.avatar {
+    @apply size-12 shrink-0 rounded-xl;
+}
+.line {
+    @apply h-4 w-full;
+}
+.short {
+    @apply h-3 w-2/3;
+}
+@keyframes shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .avatar,
+    .line,
+    .short {
+        animation: none;
+    }
+}

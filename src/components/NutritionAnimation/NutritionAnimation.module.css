@@ -1,0 +1,4 @@
+@reference "../../index.css";
+.animation {
+    @apply size-40;
+}

@@ -1,1 +1,1 @@
-export { default } from './WorkspaceLayout'
+export { default } from './WorkspaceLayout';

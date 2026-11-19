@@ -1,6 +1,6 @@
-import type { UseSelectResult } from "@/src/interfaces/selectInterfaces";
+import type { UseSelectResult } from '@/src/interfaces/selectInterfaces';
 
-type SelectCause = "mouse" | "kbd" | "programmatic";
+type SelectCause = 'mouse' | 'kbd' | 'programmatic';
 
 type SelectMeta = {
     cause?: SelectCause;
@@ -21,19 +21,19 @@ type SelectBaseOption<T = unknown> = SelectOption<T> & Option<T>;
 type SelectBaseProps<T, O extends SelectBaseOption<T>> = SelectVisualProps &
     Pick<
         UseSelectResult<T, O>,
-        | "disabled"
-        | "highlighted"
-        | "listRef"
-        | "makeSelection"
-        | "onListKeyDown"
-        | "onTriggerKeyDown"
-        | "open"
-        | "selectedOption"
-        | "setHighlighted"
-         | "toggleOpen"
-         | "closeList"
-        | "triggerRef"
-        | "value"
+        | 'disabled'
+        | 'highlighted'
+        | 'listRef'
+        | 'makeSelection'
+        | 'onListKeyDown'
+        | 'onTriggerKeyDown'
+        | 'open'
+        | 'selectedOption'
+        | 'setHighlighted'
+        | 'toggleOpen'
+        | 'closeList'
+        | 'triggerRef'
+        | 'value'
     > & {
         onBlur?: (e?: React.FocusEvent | null) => void;
         options: readonly O[];
@@ -61,5 +61,5 @@ export type {
     SelectMeta,
     SelectOption,
     Option,
-    SelectBaseOption,
-}
+    SelectBaseOption
+};

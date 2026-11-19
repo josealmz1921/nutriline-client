@@ -1,1 +1,1 @@
-export { default } from './BiochemistryFields'
+export { default } from './BiochemistryFields';

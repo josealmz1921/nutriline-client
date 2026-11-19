@@ -19,7 +19,8 @@ export const isRequired = (value: unknown) => {
 
 export const invalidEmail = (value: string) => {
     const FAILURE = 'Este campo es requerido';
-    const INVALID = 'Por favor, ingrese un correo válido (Ej: johndoe@domain.com).';
+    const INVALID =
+        'Por favor, ingrese un correo válido (Ej: johndoe@domain.com).';
     const expReg = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/;
     const valid = expReg.test(value);
     if (!value) return FAILURE;
@@ -38,7 +39,7 @@ export const validateOnlyLetterToName = (value: string) => {
     if (!value) return FAILURE;
     if (!valid) return INVALID;
     return SUCCESS;
-}
+};
 
 export const isRFC = (value: string) => {
     const FAILURE = 'Este campo es requerido';
@@ -52,21 +53,21 @@ export const isRFC = (value: string) => {
 };
 
 export const validateInteriorNumber = (value: string) => {
-    const INVALID = 'Introduzca solo números y letras.'
+    const INVALID = 'Introduzca solo números y letras.';
     const expReg = /^([a-zA-Z0-9\s-])*$/;
     const valid = expReg.test(value);
     if (!valid) return INVALID;
     return SUCCESS;
-}
+};
 
 export const isPostCode = (value: string) => {
     const FAILURE = 'Este campo es requerido';
-    const messageDigits = 'Por favor, introduzca al menos 5 caracteres.'
-    const invalidZipCode = 'Por favor, introduzca un código postal válido'
+    const messageDigits = 'Por favor, introduzca al menos 5 caracteres.';
+    const invalidZipCode = 'Por favor, introduzca un código postal válido';
     if (!value) return FAILURE;
     const regex = /^(?!00000)\d{5}$/;
     const validateRegEx = regex.test(value);
-    if (!validateRegEx) return invalidZipCode
+    if (!validateRegEx) return invalidZipCode;
     const stringValue = String(value).trim();
     const measureResultMin = hasLengthAtLeast(stringValue, 1);
     if (measureResultMin) return messageDigits;
@@ -80,10 +81,10 @@ export const validateOnlyNumber = (value: string) => {
     const valid = expReg.test(value);
     if (!valid) return INVALID;
     return SUCCESS;
-}
+};
 
 export const validateStock = (value: string) => {
-    const INVALID = "La cantidad vendible debe ser mayor a 0";
+    const INVALID = 'La cantidad vendible debe ser mayor a 0';
     if (!value) return SUCCESS;
     const isNumeric = /^[0-9]+$/.test(value);
     if (!isNumeric) return INVALID;
@@ -101,7 +102,6 @@ export const validateOnlyNumberDecimal = (value: string) => {
     return SUCCESS;
 };
 
-
 export const validateLatitude = (value: string) => {
     if (!value) return SUCCESS;
     const INVALID = 'Latitud no válida';
@@ -109,33 +109,41 @@ export const validateLatitude = (value: string) => {
     const valid = expReg.test(value);
     if (!valid) return INVALID;
     return SUCCESS;
-}
+};
 
 export const validateLongitude = (value: string) => {
     if (!value) return SUCCESS;
     const INVALID = 'Longitud no válida';
-    const expReg = /^[-+]?(1[0-7]\d(\.\d{1,7})?|[1-9]?\d(\.\d{1,7})?|180(\.0{1,7})?)$/;
+    const expReg =
+        /^[-+]?(1[0-7]\d(\.\d{1,7})?|[1-9]?\d(\.\d{1,7})?|180(\.0{1,7})?)$/;
     const valid = expReg.test(value);
     if (!valid) return INVALID;
     return SUCCESS;
-}
+};
 
 export const validatePassword = (value: string) => {
-    const INVALID = 'La contraseña debe tener al menos 8 caracteres, incluir una letra mayúscula, una letra minúscula y al menos un carácter especial (- # _ & . , ? ¿ ! *)';
+    const INVALID =
+        'La contraseña debe tener al menos 8 caracteres, incluir una letra mayúscula, una letra minúscula y al menos un carácter especial (- # _ & . , ? ¿ ! *)';
     const expReg = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[-#_&.,?¿!*$]).{8,}$/;
     const valid = expReg.test(value);
     if (!valid) return INVALID;
     return SUCCESS;
-}
+};
 
-export const validateConfirmationPasswprd = (_value: string, values: Record<string, unknown>) => {
+export const validateConfirmationPasswprd = (
+    _value: string,
+    values: Record<string, unknown>
+) => {
     const { password, passwordConfirmation } = values;
     const INVALID = 'Las contraseñas no son iguales';
     if (passwordConfirmation !== password) return INVALID;
     return SUCCESS;
-}
+};
 
-export const validateSpecialDates = (_value: string, values: Record<string, unknown>) => {
+export const validateSpecialDates = (
+    _value: string,
+    values: Record<string, unknown>
+) => {
     const { specialFromDate, specialToDate } = values;
 
     const INVALID = 'La fecha de inicio no puede ser mayor que la fecha de fin';
@@ -165,9 +173,15 @@ export const isValidPrice = (value: unknown) => {
 };
 
 export const validateOnlyCSV = (value: unknown) => {
-    const INVALID = 'Tu archivo no es un tipo permitido. Selecciona un archivo diferente. Formato permitido: CSV';
+    const INVALID =
+        'Tu archivo no es un tipo permitido. Selecciona un archivo diferente. Formato permitido: CSV';
     if (!value) return SUCCESS;
-    if (typeof value !== 'object' || !('type' in value) || typeof value.type !== 'string') return INVALID;
+    if (
+        typeof value !== 'object' ||
+        !('type' in value) ||
+        typeof value.type !== 'string'
+    )
+        return INVALID;
     const { type } = value;
     const allowedTypes = [
         'text/csv',

@@ -1,1 +1,1 @@
-export { default } from './RecallFood'
+export { default } from './RecallFood';

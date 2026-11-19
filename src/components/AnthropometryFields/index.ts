@@ -1,1 +1,1 @@
-export { default } from './AnthropometryFields'
+export { default } from './AnthropometryFields';

@@ -1,1 +1,1 @@
-export { default } from './RecallFields'
+export { default } from './RecallFields';

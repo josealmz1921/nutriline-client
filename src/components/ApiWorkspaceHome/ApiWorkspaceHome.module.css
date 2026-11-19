@@ -1,0 +1,68 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0 space-y-6;
+}
+.heading {
+    @apply space-y-3;
+}
+.heading > svg {
+    @apply text-3xl;
+    color: var(--brand);
+}
+.heading h1 {
+    @apply text-3xl font-semibold;
+}
+.heading h2 {
+    @apply text-xl font-semibold;
+}
+.heading p,
+.note {
+    @apply text-sm leading-6;
+    color: var(--text-secondary);
+}
+.heading button {
+    @apply rounded-lg border px-4 py-2 text-sm disabled:opacity-50;
+}
+.actions {
+    @apply flex flex-wrap gap-3;
+}
+.actions a {
+    @apply rounded-lg px-4 py-3 text-sm font-semibold;
+    background: var(--brand);
+    color: white;
+}
+.actions a:hover {
+    background: var(--brand-hover);
+}
+.metrics {
+    @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
+}
+.sections {
+    @apply grid min-w-0 gap-6 lg:grid-cols-2;
+}
+.panel {
+    @apply min-w-0 rounded-2xl border bg-white p-5;
+    border-color: var(--border);
+}
+.panel h2 {
+    @apply text-lg font-semibold;
+}
+.panel p {
+    @apply my-3 text-sm leading-6 break-words;
+    color: var(--text-secondary);
+}
+.panel ul {
+    @apply my-4 space-y-4;
+}
+.panel li {
+    @apply min-w-0 border-t pt-4 break-words;
+    border-color: var(--border);
+}
+.panel a {
+    @apply text-sm font-semibold underline;
+    color: var(--brand);
+}
+.panel span {
+    @apply block text-xs leading-6;
+    color: var(--text-secondary);
+}

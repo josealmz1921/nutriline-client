@@ -1,7 +1,9 @@
 @reference "../../index.css";
 
-.root { @apply w-full; }
+.root {
+    @apply w-full;
+}
 
 .error {
-  @apply text-xs text-red-600;
+    @apply text-xs text-red-600;
 }

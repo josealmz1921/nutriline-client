@@ -1,1 +1,1 @@
-export { default } from './ConsultationDirectory'
+export { default } from './ConsultationDirectory';

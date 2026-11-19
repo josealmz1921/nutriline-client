@@ -1,1 +1,1 @@
-export { default } from './ConsultationWizard'
+export { default } from './ConsultationWizard';

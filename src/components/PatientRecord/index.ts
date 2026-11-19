@@ -1,1 +1,1 @@
-export { default } from './PatientRecord'
+export { default } from './PatientRecord';

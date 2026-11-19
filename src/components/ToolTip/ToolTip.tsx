@@ -11,22 +11,24 @@ const ToolTip = ({ content }: { content: string }) => {
         <div>
             <Tippy
                 content={
-                    <span className={styles.tooltipContent}>
-                        {content}
-                    </span>
+                    <span className={styles.tooltipContent}>{content}</span>
                 }
-                placement={isMobile ? "bottom" : "right"}
+                placement={isMobile ? 'bottom' : 'right'}
                 arrow={true}
                 theme="custom-blue"
                 trigger="click"
                 hideOnClick={true}
             >
-                <button type='button' className={styles.trigger} aria-label="Más información">
+                <button
+                    type="button"
+                    className={styles.trigger}
+                    aria-label="Más información"
+                >
                     <InformationCircleIcon />
                 </button>
             </Tippy>
         </div>
-    )
-}
+    );
+};
 
 export default ToolTip;

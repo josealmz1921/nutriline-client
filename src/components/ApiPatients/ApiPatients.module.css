@@ -1,0 +1,75 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0;
+    color: var(--text);
+}
+.root > header {
+    @apply flex flex-wrap items-center justify-between gap-4;
+}
+.root header p {
+    @apply mb-2 text-xs font-semibold tracking-wider;
+    color: var(--text-secondary);
+}
+.root h1 {
+    @apply mb-2 text-3xl font-semibold;
+}
+.root header span {
+    @apply text-sm;
+    color: var(--text-secondary);
+}
+.root button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border bg-white px-4 py-2 text-xs font-semibold;
+    border-color: var(--control-border);
+    color: var(--brand);
+}
+.root button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.root button[aria-pressed='true'] {
+    background: var(--brand);
+    color: white;
+}
+.note {
+    @apply my-5 rounded-xl p-4 text-xs leading-6;
+    background: var(--brand-soft);
+    color: var(--text-secondary);
+}
+.search {
+    @apply my-5 max-w-xl;
+}
+.toolbar {
+    @apply mb-5 flex flex-wrap items-center justify-between gap-4;
+}
+.toolbar > div {
+    @apply flex gap-2;
+}
+.toolbar p {
+    @apply text-xs;
+    color: var(--text-secondary);
+}
+.directory {
+    @apply overflow-hidden rounded-2xl border bg-white;
+    border-color: var(--border);
+}
+.empty {
+    @apply rounded-2xl border bg-white p-8 text-sm leading-6;
+    border-color: var(--border);
+}
+.pagination {
+    @apply mt-5 flex flex-wrap items-center gap-4 text-xs;
+    color: var(--text-secondary);
+}
+.root button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+.register {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold;
+    background: var(--brand);
+    color: white;
+}
+@media (max-width: 1100px) {
+    .directory {
+        @apply border-0 bg-transparent;
+    }
+}

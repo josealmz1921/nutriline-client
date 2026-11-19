@@ -1,4 +1,4 @@
-import type { CallbackFunction } from "../Input/types";
+import type { CallbackFunction } from '../Input/types';
 
 export interface FileValue {
     file: File;
@@ -20,21 +20,23 @@ export interface InputFileClasses {
     [key: string]: string | undefined;
 }
 
-export interface InputFileProps
-    extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "className" | "onChange" | "type"> {
+export interface InputFileProps extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    'className' | 'onChange' | 'type'
+> {
     validate?: CallbackFunction;
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
     before?: React.ReactNode;
     after?: React.ReactNode;
     label?: string | React.ReactNode;
     field: string;
-    type?: "native" | "button";
+    type?: 'native' | 'button';
     classes?: InputFileClasses;
 }
 
 export interface UseInputFileProps {
     name: string;
-    type?: "native" | "button";
+    type?: 'native' | 'button';
     validate?: CallbackFunction;
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }

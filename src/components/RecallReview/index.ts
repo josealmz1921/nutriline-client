@@ -1,1 +1,1 @@
-export { default } from './RecallReview'
+export { default } from './RecallReview';

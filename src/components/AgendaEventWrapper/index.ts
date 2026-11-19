@@ -1,1 +1,1 @@
-export { default } from './AgendaEventWrapper'
+export { default } from './AgendaEventWrapper';

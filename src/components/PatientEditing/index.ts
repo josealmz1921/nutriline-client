@@ -1,1 +1,1 @@
-export { default } from './PatientEditing'
+export { default } from './PatientEditing';

@@ -233,9 +233,9 @@ VN|Vietnam
 YE|Yemen
 YU|Yugoslavia
 ZM|Zambia
-ZW|Zimbabue`
+ZW|Zimbabue`;
 
-export const legacyNationalities = countries.split('\n').map(line => {
-  const [value, label] = line.split('|')
-  return { value, label }
-})
+export const legacyNationalities = countries.split('\n').map((line) => {
+    const [value, label] = line.split('|');
+    return { value, label };
+});

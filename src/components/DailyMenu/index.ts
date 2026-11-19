@@ -1,1 +1,1 @@
-export { default } from './DailyMenu'
+export { default } from './DailyMenu';

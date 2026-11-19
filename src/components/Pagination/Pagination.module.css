@@ -1,0 +1,70 @@
+@reference "../../index.css";
+
+.root {
+    @apply flex min-w-0 flex-wrap items-center justify-between gap-4 border-t px-4 py-4;
+    border-color: var(--border);
+}
+.summary {
+    @apply text-xs leading-6;
+    color: var(--text-secondary);
+}
+.controls {
+    @apply flex min-w-0 flex-col items-center gap-2;
+}
+.pages {
+    @apply flex items-center gap-1;
+}
+.root .page,
+.root .neighbor,
+.root .current,
+.root .arrow {
+    @apply m-0 inline-flex size-11 shrink-0 items-center justify-center rounded-lg border p-0 text-xs font-semibold transition-colors;
+    border-color: var(--control-border);
+    background: var(--surface);
+    color: var(--brand);
+}
+.root .current {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: white;
+}
+.root .page:enabled:hover,
+.root .neighbor:enabled:hover,
+.root .arrow:enabled:hover {
+    background: var(--brand-soft);
+}
+.root .current:enabled:hover {
+    background: var(--brand-hover);
+}
+.pages button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.pages button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+.arrow svg {
+    @apply size-5;
+}
+.gap {
+    @apply flex w-4 shrink-0 justify-center text-sm;
+    color: var(--text-muted);
+}
+.position {
+    @apply text-xs;
+    color: var(--text-secondary);
+}
+@media (max-width: 600px) {
+    .root {
+        @apply flex-col items-stretch px-0;
+    }
+    .summary {
+        @apply text-center;
+    }
+    .controls {
+        @apply w-full;
+    }
+    .root .neighbor {
+        @apply hidden;
+    }
+}

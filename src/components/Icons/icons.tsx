@@ -1,32 +1,87 @@
 export const BurgerIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        {...props}
+    >
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+        />
     </svg>
-)
+);
 
 export const ArrowRightIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        {...props}
+    >
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+        />
     </svg>
-)
+);
 
 export const MessageIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 0 1 1.037-.443 48.282 48.282 0 0 0 5.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        {...props}
+    >
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 0 1 1.037-.443 48.282 48.282 0 0 0 5.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"
+        />
     </svg>
-)
+);
 
 export const PencilIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        {...props}
+    >
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+        />
     </svg>
-)
+);
 
 export const TrashIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        {...props}
+    >
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+        />
     </svg>
-)
+);
 
 export const Arrow = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -42,29 +97,70 @@ export const Arrow = (props: React.SVGProps<SVGSVGElement>) => (
 
 export const ArrowLeft = (props: React.SVGProps<SVGSVGElement>) => {
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            {...props}
+        >
+            <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+            />
         </svg>
-    )
-}
+    );
+};
 
 export const AddImageIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <path d="M3.66667 33C2.65833 33 1.79514 32.641 1.07708 31.9229C0.359028 31.2049 0 30.3417 0 29.3333V3.66667C0 2.65833 0.359028 1.79514 1.07708 1.07708C1.79514 0.359028 2.65833 0 3.66667 0H18.3333V3.66667H3.66667V29.3333H29.3333V14.6667H33V29.3333C33 30.3417 32.641 31.2049 31.9229 31.9229C31.2049 32.641 30.3417 33 29.3333 33H3.66667ZM5.5 25.6667H27.5L20.625 16.5L15.125 23.8333L11 18.3333L5.5 25.6667ZM25.6667 11V7.33333H22V3.66667H25.6667V0H29.3333V3.66667H33V7.33333H29.3333V11H25.6667Z" fill="#808080" />
+    <svg
+        width="33"
+        height="33"
+        viewBox="0 0 33 33"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        {...props}
+    >
+        <path
+            d="M3.66667 33C2.65833 33 1.79514 32.641 1.07708 31.9229C0.359028 31.2049 0 30.3417 0 29.3333V3.66667C0 2.65833 0.359028 1.79514 1.07708 1.07708C1.79514 0.359028 2.65833 0 3.66667 0H18.3333V3.66667H3.66667V29.3333H29.3333V14.6667H33V29.3333C33 30.3417 32.641 31.2049 31.9229 31.9229C31.2049 32.641 30.3417 33 29.3333 33H3.66667ZM5.5 25.6667H27.5L20.625 16.5L15.125 23.8333L11 18.3333L5.5 25.6667ZM25.6667 11V7.33333H22V3.66667H25.6667V0H29.3333V3.66667H33V7.33333H29.3333V11H25.6667Z"
+            fill="#808080"
+        />
     </svg>
-)
+);
 
 export const DeleteIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <path d="M3 18C2.45 18 1.97917 17.8042 1.5875 17.4125C1.19583 17.0208 1 16.55 1 16V3H0V1H5V0H11V1H16V3H15V16C15 16.55 14.8042 17.0208 14.4125 17.4125C14.0208 17.8042 13.55 18 13 18H3ZM13 3H3V16H13V3ZM5 14H7V5H5V14ZM9 14H11V5H9V14Z" fill="#BDBDBD" />
+    <svg
+        width="16"
+        height="18"
+        viewBox="0 0 16 18"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        {...props}
+    >
+        <path
+            d="M3 18C2.45 18 1.97917 17.8042 1.5875 17.4125C1.19583 17.0208 1 16.55 1 16V3H0V1H5V0H11V1H16V3H15V16C15 16.55 14.8042 17.0208 14.4125 17.4125C14.0208 17.8042 13.55 18 13 18H3ZM13 3H3V16H13V3ZM5 14H7V5H5V14ZM9 14H11V5H9V14Z"
+            fill="#BDBDBD"
+        />
     </svg>
-)
+);
 
 export const CompareArrowsIcons = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg width="20" height="16" viewBox="0 0 20 16" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <path d="M6 16L4.6 14.575L7.175 12H0V10H7.175L4.6 7.425L6 6L11 11L6 16ZM14 10L9 5L14 0L15.4 1.425L12.825 4H20V6H12.825L15.4 8.575L14 10Z" fill="#1C1B1F" />
+    <svg
+        width="20"
+        height="16"
+        viewBox="0 0 20 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        {...props}
+    >
+        <path
+            d="M6 16L4.6 14.575L7.175 12H0V10H7.175L4.6 7.425L6 6L11 11L6 16ZM14 10L9 5L14 0L15.4 1.425L12.825 4H20V6H12.825L15.4 8.575L14 10Z"
+            fill="#1C1B1F"
+        />
     </svg>
-)
+);
 
 export const LogoIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -74,15 +170,33 @@ export const LogoIcon = (props: React.SVGProps<SVGSVGElement>) => (
     >
         <defs>
             <linearGradient id="goldGradient1">
-                <stop stopColor="#905e26" offset="0" />
-                <stop stopColor="#f5ec9b" offset="0.5" />
-                <stop stopColor="#905e26" offset="1" />
+                <stop
+                    stopColor="#905e26"
+                    offset="0"
+                />
+                <stop
+                    stopColor="#f5ec9b"
+                    offset="0.5"
+                />
+                <stop
+                    stopColor="#905e26"
+                    offset="1"
+                />
             </linearGradient>
 
             <linearGradient id="goldGradient2">
-                <stop stopColor="#905e26" offset="0" />
-                <stop stopColor="#f5ec9b" offset="0.5" />
-                <stop stopColor="#905e26" offset="1" />
+                <stop
+                    stopColor="#905e26"
+                    offset="0"
+                />
+                <stop
+                    stopColor="#f5ec9b"
+                    offset="0.5"
+                />
+                <stop
+                    stopColor="#905e26"
+                    offset="1"
+                />
             </linearGradient>
         </defs>
 
@@ -110,9 +224,16 @@ export const LogoIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
-export const MiniLogo =  (props: React.SVGProps<SVGSVGElement>) => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="232.2307 134.8453 56.4516 66.9188"  {...props}>
-        <g transform="matrix(0.7314170002937317, 0, 0, 0.7314170002937317, 223.88559722900393, 131.73381805419922)" fill="gold">
+export const MiniLogo = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="232.2307 134.8453 56.4516 66.9188"
+        {...props}
+    >
+        <g
+            transform="matrix(0.7314170002937317, 0, 0, 0.7314170002937317, 223.88559722900393, 131.73381805419922)"
+            fill="gold"
+        >
             <g xmlns="http://www.w3.org/2000/svg">
                 <path d="M33.584,64.018c-3.619-3.229-4.648-6.004-6.289-5.232c-2.729,1.28,3.674,8.07,4.898,8.85s2.561,3.229,2.561,3.229   c-1.17-0.39-2.227-0.392-8.906-1.948c-6.68-1.561-11.578-7.682-11.355-9.798c0.223-2.115-0.389-4.118-2.115-3.618   c-1.725,0.502-1.337,8.404,2.729,13.916c4.063,5.512,8.18,8.158,13.563,9.09c4.501,0.78,7.086,2.935,8.031,3.88   c0.68,0.676-0.638,7.304-1.443,11.024c3.495,1.222,7.188,2.019,11.02,2.335V83.683c0,0,4.063-2.966,0.611-8.867   C43.436,68.916,37.204,67.246,33.584,64.018z" />
                 <path d="M87.623,55.5c-1.728-0.5-2.339,1.503-2.116,3.618c0.223,2.116-4.675,8.237-11.354,9.798   c-6.681,1.557-7.737,1.559-8.907,1.948c0,0,1.336-2.45,2.562-3.229c1.224-0.779,7.627-7.569,4.899-8.85   c-1.642-0.771-2.672,2.003-6.29,5.232c-3.618,3.229-9.852,4.898-13.303,10.798c-3.451,5.901,0.612,8.867,0.612,8.867v12.063   c3.829-0.316,7.522-1.113,11.017-2.335c-0.803-3.721-2.121-10.349-1.443-11.024c0.946-0.945,3.531-3.1,8.031-3.88   c5.384-0.932,9.501-3.578,13.563-9.09C88.957,63.904,89.348,56.002,87.623,55.5z" />
@@ -124,4 +245,4 @@ export const MiniLogo =  (props: React.SVGProps<SVGSVGElement>) => (
             </g>
         </g>
     </svg>
-)
+);

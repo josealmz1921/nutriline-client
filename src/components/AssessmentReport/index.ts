@@ -1,1 +1,1 @@
-export { default } from './AssessmentReport'
+export { default } from './AssessmentReport';

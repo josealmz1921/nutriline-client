@@ -1,1 +1,1 @@
-export { default } from './BiochemistryReview'
+export { default } from './BiochemistryReview';

@@ -1,1 +1,1 @@
-export { default } from './DietaryRecall'
+export { default } from './DietaryRecall';

@@ -19,19 +19,19 @@ migración completa de Nuevo paciente. Esta etapa corrige ese alcance explícita
 
 La ruta `/dashboard/pacientes/nuevo` ofrece **Datos del paciente** con estos campos:
 
-| Origen PHP | Campo moderno | Tratamiento |
-| --- | --- | --- |
-| `NombrePacient` | `fullName` | Obligatorio, hasta 150 caracteres |
-| `FechaNacimientoP` | `birthDate` | Obligatorio, fecha sin zona horaria |
-| `generoPaciente` | `gender` | Hombre / Mujer / sin especificar; no se deduce para cálculos |
-| `PaisP` | `nationality` | Las 234 parejas código/etiqueta originales, buscables |
-| `InputDatosP3` / teléfono | `phone` | Opcional, hasta 32 caracteres |
-| `InputDatosP4` / correo | `email` | Opcional, formato de correo, hasta 254 caracteres |
-| `InputDatosP5` / ocupación | `occupation` | Opcional, hasta 150 caracteres |
-| `imagen` | `photo` | Opcional, lectura y vista previa local, sin subida |
-| `motivoCP` | `reason` | Separado de la identidad, hasta 500 caracteres |
-| `sintomas[]` | `symptoms.<id>` | Los 18 conceptos originales con ortografía corregida |
-| Programar Consulta | Acción pendiente | Visible y deshabilitada, no crea citas |
+| Origen PHP                 | Campo moderno    | Tratamiento                                                  |
+| -------------------------- | ---------------- | ------------------------------------------------------------ |
+| `NombrePacient`            | `fullName`       | Obligatorio, hasta 150 caracteres                            |
+| `FechaNacimientoP`         | `birthDate`      | Obligatorio, fecha sin zona horaria                          |
+| `generoPaciente`           | `gender`         | Hombre / Mujer / sin especificar; no se deduce para cálculos |
+| `PaisP`                    | `nationality`    | Las 234 parejas código/etiqueta originales, buscables        |
+| `InputDatosP3` / teléfono  | `phone`          | Opcional, hasta 32 caracteres                                |
+| `InputDatosP4` / correo    | `email`          | Opcional, formato de correo, hasta 254 caracteres            |
+| `InputDatosP5` / ocupación | `occupation`     | Opcional, hasta 150 caracteres                               |
+| `imagen`                   | `photo`          | Opcional, lectura y vista previa local, sin subida           |
+| `motivoCP`                 | `reason`         | Separado de la identidad, hasta 500 caracteres               |
+| `sintomas[]`               | `symptoms.<id>`  | Los 18 conceptos originales con ortografía corregida         |
+| Programar Consulta         | Acción pendiente | Visible y deshabilitada, no crea citas                       |
 
 La foto admite JPG/PNG/WebP hasta 5 MB como límite técnico de la vista previa.
 No se usa Cloudinary, Firebase ni almacenamiento persistente. Se puede quitar.
@@ -69,8 +69,8 @@ Resultados automáticos, numéricos y sin interpretación clínica:
   Gráfico cartesiano de escala simétrica adaptativa, **no** zonas de diagnóstico
   ni silueta normativa. Solo se dibuja si hay tres resultados válidos.
 
-Fuente matemática: J. E. L. Carter, *The Heath-Carter Anthropometric Somatotype,
-Instruction Manual*, revisión marzo 2002:
+Fuente matemática: J. E. L. Carter, _The Heath-Carter Anthropometric Somatotype,
+Instruction Manual_, revisión marzo 2002:
 https://afitpilot.com/heritage/somatotype-2019-app/Heath-CarterManual.pdf
 
 Diferencias intencionales respecto a `formulas.js:1623–1668`:
@@ -155,10 +155,10 @@ catálogos completos ni aprobación clínica de todos los métodos:
    duración/unidad, MET·min, kcal y nivel de actividad declarado. Catálogo de deportes
    limitado a seis referencias históricas más captura libre, no las 822 entradas SQL.
 5. **Fórmulas/reportes:** selección de métodos y cálculos con dependencias explícitas,
-    interpretaciones manuales y PDF locales de evaluación completa, antropometría y
-    alimentación, con vista previa, descarga e impresión. Se conservan autores no
-    verificados sin cálculo automático; no hay dieta prescrita, aprobación clínica
-    ni cierre persistido.
+   interpretaciones manuales y PDF locales de evaluación completa, antropometría y
+   alimentación, con vista previa, descarga e impresión. Se conservan autores no
+   verificados sin cálculo automático; no hay dieta prescrita, aprobación clínica
+   ni cierre persistido.
 
 No hay botones de finalizar ni resultados clínicos inventados en los paneles pendientes.
 La retirada del **cronómetro** es intencional y aprobada; no se retira por ello

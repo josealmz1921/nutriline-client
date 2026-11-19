@@ -1,4 +1,4 @@
-import type {SelectMeta, SelectOption} from "@/src/types/selectTypes";
+import type { SelectMeta, SelectOption } from '@/src/types/selectTypes';
 
 interface UseSelectResult<T, O extends SelectOption<T> = SelectOption<T>> {
     // state
@@ -28,6 +28,4 @@ interface UseSelectResult<T, O extends SelectOption<T> = SelectOption<T>> {
     id?: string;
 }
 
-export type {
-    UseSelectResult
-}
+export type { UseSelectResult };

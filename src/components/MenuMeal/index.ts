@@ -1,1 +1,1 @@
-export { default } from './MenuMeal'
+export { default } from './MenuMeal';

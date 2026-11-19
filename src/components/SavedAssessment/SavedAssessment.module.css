@@ -1,0 +1,65 @@
+@reference "../../index.css";
+.root .captureDetails {
+    @apply my-4 grid gap-4 rounded-xl border p-4 sm:grid-cols-2;
+    border-color: var(--border);
+    background: var(--brand-tint);
+}
+.root .captureDetails > div {
+    @apply min-w-0;
+}
+.root .captureDetails dt {
+    @apply mb-1 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.root .captureDetails dd {
+    @apply m-0 text-sm leading-6;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+.root {
+    @apply my-6 min-w-0;
+    color: var(--text);
+}
+.root > header,
+.root > section,
+.root > details {
+    @apply my-5 min-w-0 rounded-xl border p-5;
+    border-color: var(--border);
+}
+.root h2 {
+    @apply mb-3 text-lg font-semibold;
+}
+.root h3 {
+    @apply mb-4 text-lg font-semibold;
+}
+.root h4,
+.root h5 {
+    @apply my-3 text-sm font-medium;
+}
+.root p,
+.root li {
+    @apply my-4 text-sm leading-7 whitespace-pre-wrap break-words;
+    color: var(--text);
+}
+.root dl {
+    @apply grid min-w-0 gap-5 sm:grid-cols-2;
+}
+.root dt {
+    @apply mb-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.root dd {
+    @apply my-2 text-sm leading-7 whitespace-pre-wrap break-words;
+    color: var(--text);
+}
+.root summary {
+    @apply cursor-pointer text-xs font-semibold leading-6;
+}
+.root pre {
+    @apply max-w-full overflow-x-auto rounded-xl p-4 text-xs leading-6 whitespace-pre-wrap break-all;
+    background: var(--brand-soft);
+}
+.root .help {
+    @apply text-xs leading-6;
+    color: var(--text-secondary);
+}

@@ -1,19 +1,80 @@
 @reference "../../index.css";
-.scroll { @apply min-w-0 overflow-x-auto rounded-xl border; border-color: #dbe5d7; }
-.calendar { min-width: 680px; height: 700px; }
-.day { min-width: 270px; height: 700px; }
-.scroll :global(.rbc-calendar) { font-family: inherit; color: #304e39; font-size: 12px; }
-.scroll :global(.rbc-header) { @apply py-3 text-xs font-semibold; border-color: #e4eadd; background: #f5f7f1; }
-.scroll :global(.rbc-month-view), .scroll :global(.rbc-time-view) { border: 0; }
-.scroll :global(.rbc-month-row), .scroll :global(.rbc-day-bg), .scroll :global(.rbc-time-content), .scroll :global(.rbc-time-header-content) { border-color: #e4eadd; }
-.scroll :global(.rbc-today) { background: #f0f5e9; }
-.scroll :global(.rbc-off-range-bg) { background: #fafbf8; }
-.scroll :global(.rbc-event) { @apply rounded-md border px-2 py-1 text-[11px]; }
-.scroll :global(.rbc-show-more) { color: #316342; background: #edf3e8; }
-.scroll :global(.rbc-current-time-indicator) { background: #70965f; }
-.scroll :global(.rbc-event:focus), .scroll :global(button:focus-visible) { outline: 2px solid #304e39; outline-offset: 2px; }
-.scroll .scheduled { color: #304e39; background: #dfeacb; border-color: #a9bf90; }
-.scroll .confirmed { color: #204d45; background: #cce5dc; border-color: #92bcae; }
-.scroll .attended { color: #384c70; background: #dde6f6; border-color: #aebed7; }
-.scroll .noShow { color: #74512e; background: #f5e4cf; border-color: #d4b68f; }
-.scroll .cancelled { color: #79505a; background: #f2e2e6; border-color: #d9b8c2; border-style: dashed; }
+.scroll {
+    @apply min-w-0 overflow-x-auto rounded-xl border;
+    border-color: var(--border);
+}
+.calendar {
+    min-width: 680px;
+    height: 700px;
+}
+.day {
+    min-width: 270px;
+    height: 700px;
+}
+.scroll :global(.rbc-calendar) {
+    font-family: inherit;
+    color: var(--text);
+    font-size: 0.875rem;
+}
+.scroll :global(.rbc-header) {
+    @apply py-3 text-xs font-semibold;
+    border-color: var(--border);
+    background: var(--brand-soft);
+}
+.scroll :global(.rbc-month-view),
+.scroll :global(.rbc-time-view) {
+    border: 0;
+}
+.scroll :global(.rbc-month-row),
+.scroll :global(.rbc-day-bg),
+.scroll :global(.rbc-time-content),
+.scroll :global(.rbc-time-header-content) {
+    border-color: var(--border);
+}
+.scroll :global(.rbc-today) {
+    background: var(--brand-soft);
+}
+.scroll :global(.rbc-off-range-bg) {
+    background: var(--brand-tint);
+}
+.scroll :global(.rbc-event) {
+    @apply rounded-md border px-2 py-1 text-xs;
+}
+.scroll :global(.rbc-show-more) {
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+.scroll :global(.rbc-current-time-indicator) {
+    background: var(--text-muted);
+}
+.scroll :global(.rbc-event:focus),
+.scroll :global(button:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+.scroll .scheduled {
+    color: var(--text);
+    background: var(--border);
+    border-color: var(--control-border);
+}
+.scroll .confirmed {
+    color: white;
+    background: var(--brand);
+    border-color: var(--brand-hover);
+}
+.scroll .attended {
+    color: #384c70;
+    background: #dde6f6;
+    border-color: #aebed7;
+}
+.scroll .noShow {
+    color: #74512e;
+    background: #f5e4cf;
+    border-color: #d4b68f;
+}
+.scroll .cancelled {
+    color: #79505a;
+    background: #f2e2e6;
+    border-color: #d9b8c2;
+    border-style: dashed;
+}

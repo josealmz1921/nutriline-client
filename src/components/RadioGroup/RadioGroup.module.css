@@ -2,7 +2,7 @@
 
 .root {
     background: #ffffff;
-    border: 1px solid var(--input-color, #d1d5db);
+    border: 1px solid var(--input-color, var(--control-border));
     height: 34px;
     width: 84px;
     border-radius: 12px;
@@ -40,7 +40,7 @@
 }
 
 .radioActivesi label {
-    background: var(--green-color, #22c55e);
+    background: var(--green-color, var(--brand));
     top: 0;
     left: 0;
 }
@@ -77,6 +77,8 @@
 }
 
 .radio:has(.input:checked) {
-    background: var(--green-color, #22c55e);
+    background: var(--green-color, var(--brand));
 }
-.disabledRadio { @apply cursor-not-allowed opacity-50; }
+.disabledRadio {
+    @apply cursor-not-allowed opacity-50;
+}

@@ -1,8 +1,27 @@
 @reference "../../index.css";
-.root { @apply my-4 flex min-w-0 flex-col gap-4 rounded-xl border p-4; border-color: #e4eadd; }
-.root legend { @apply px-2 text-xs font-semibold; color: #526b56; }
-.fields { @apply grid min-w-0 gap-4 lg:grid-cols-3; }
-.fields > * { @apply min-w-0; }
-.root button { @apply mr-3 mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-xs; border-color: #dbe5d7; color: #794c3b; }
-.root p { @apply mb-3 text-xs leading-6; }
-.root button:focus-visible { outline: 2px solid #316342; outline-offset: 3px; }
+.root {
+    @apply my-4 flex min-w-0 flex-col gap-4 rounded-xl border p-4;
+    border-color: var(--border);
+}
+.root legend {
+    @apply px-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.fields {
+    @apply grid min-w-0 gap-4 lg:grid-cols-3;
+}
+.fields > * {
+    @apply min-w-0;
+}
+.root button {
+    @apply mr-3 mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-xs;
+    border-color: var(--border);
+    color: #794c3b;
+}
+.root p {
+    @apply mb-3 text-xs leading-6;
+}
+.root button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}

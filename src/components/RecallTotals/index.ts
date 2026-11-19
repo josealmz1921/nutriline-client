@@ -1,1 +1,1 @@
-export { default } from './RecallTotals'
+export { default } from './RecallTotals';

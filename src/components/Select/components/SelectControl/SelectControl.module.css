@@ -1,3 +1,5 @@
 @reference "../../../../index.css";
 
-.root { @apply relative w-full; }
+.root {
+    @apply relative w-full;
+}

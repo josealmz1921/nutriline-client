@@ -1,38 +1,173 @@
 @reference "../../index.css";
-.heading { @apply mb-6 flex flex-wrap items-center justify-between gap-5; color: #304e39; }
-.heading p { @apply mb-2 text-[10px] font-bold tracking-[.2em]; color: #7b8d70; }
-.heading h1 { @apply mb-2 text-3xl font-semibold outline-none; }
-.heading span { @apply text-sm; color: #697869; }
-.primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold; background: #316342; color: #fff; }
-.demo { @apply mb-3 flex items-start gap-3 rounded-xl border p-4 text-xs leading-6; color: #5e7159; border-color: #dbe5d7; background: #edf3e8; }
-.demo svg { @apply mt-1 size-4 shrink-0; }
-.zone { @apply mb-5 text-xs leading-6; color: #647269; }
-.feedback { @apply mb-4 rounded-xl border p-4 text-xs leading-6; border-color: #b9cfac; color: #316342; background: #edf3e8; }
-.panel { @apply min-w-0 rounded-2xl border bg-white p-6; border-color: #e4eadd; }
-.filters { @apply mb-6 grid gap-4 md:grid-cols-2; }
-.filters label, .dateRow label { @apply flex min-w-0 flex-col gap-2 text-xs font-semibold; color: #526b56; }
-.filters input, .filters select, .dateRow input { @apply min-h-11 min-w-0 w-full rounded-xl border bg-white px-3 py-2 text-sm font-normal; border-color: #cbd8c3; color: #304e39; }
-.toolbar { @apply mb-4 flex flex-wrap items-center justify-between gap-4; }
-.toolbar h2 { @apply text-lg font-semibold capitalize; color: #304e39; }
-.navigation, .views { @apply flex flex-wrap gap-1; }
-.toolbar button { @apply inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold; color: #526b56; border-color: #dbe5d7; }
-.views [aria-pressed="true"] { color: #fff; background: #316342; border-color: #316342; }
-.dateRow { @apply mb-5 flex flex-wrap items-end justify-between gap-4; }
-.dateRow p { @apply max-w-md text-xs leading-6; color: #647269; }
-.list ul { @apply divide-y; border-color: #edf1e9; }
-.list li > button { @apply flex min-w-0 w-full flex-wrap items-center gap-5 rounded-xl px-3 py-5 text-left; }
-.list li > button:hover { background: #f4f7ef; }
-.listDate { @apply flex w-64 max-w-full flex-wrap items-center gap-2 text-xs capitalize; color: #647269; }
-.listDate strong { @apply block w-full text-sm; color: #304e39; }
-.listPatient { @apply flex min-w-0 flex-1 flex-col gap-2 text-sm break-words; color: #304e39; }
-.listPatient > span { @apply text-xs; color: #647269; }
-.legend { @apply mt-5 flex flex-wrap gap-2; }
-.scheduled, .confirmed, .attended, .noShow, .cancelled { @apply rounded-lg border px-3 py-1 text-[11px] font-semibold; }
-.scheduled { color: #4c653d; background: #edf3e8; border-color: #c8d8bb; }
-.confirmed { color: #285b55; background: #e5f1ee; border-color: #b8d5ce; }
-.attended { color: #485b80; background: #eaf0f9; border-color: #c4cfe1; }
-.noShow { color: #8b6035; background: #fbf1e5; border-color: #e5cdb1; }
-.cancelled { color: #7c5960; background: #f7ecee; border-color: #e2c9ce; }
-.empty { @apply py-12 text-center text-sm leading-6; color: #647269; }
-.panel button:focus-visible, .heading button:focus-visible, .panel input:focus-visible, .panel select:focus-visible { outline: 2px solid #316342; outline-offset: 3px; }
-@media (max-width: 767px) { .panel { @apply p-3; } .listPatient { @apply min-w-full; } .toolbar h2 { @apply order-first w-full; } .dateRow p { @apply w-full; } }
+.heading {
+    @apply mb-6 flex flex-wrap items-center justify-between gap-5;
+    color: var(--text);
+}
+.heading p {
+    @apply mb-2 text-[10px] font-bold tracking-[.2em];
+    color: var(--text-muted);
+}
+.heading h1 {
+    @apply mb-2 text-3xl font-semibold outline-none;
+}
+.heading span {
+    @apply text-sm;
+    color: var(--text-muted);
+}
+.primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold;
+    background: var(--brand);
+    color: #fff;
+}
+.demo {
+    @apply mb-3 flex items-start gap-3 rounded-xl border p-4 text-xs leading-6;
+    color: var(--text-secondary);
+    border-color: var(--border);
+    background: var(--brand-soft);
+}
+.demo svg {
+    @apply mt-1 size-4 shrink-0;
+}
+.zone {
+    @apply mb-5 text-xs leading-6;
+    color: var(--text-secondary);
+}
+.feedback {
+    @apply mb-4 rounded-xl border p-4 text-xs leading-6;
+    border-color: var(--control-border);
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+.panel {
+    @apply min-w-0 rounded-2xl border bg-white p-6;
+    border-color: var(--border);
+}
+.filters {
+    @apply mb-6 grid gap-4 md:grid-cols-2;
+}
+.filters label,
+.dateRow label {
+    @apply flex min-w-0 flex-col gap-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.filters input,
+.filters select,
+.dateRow input {
+    @apply min-h-11 min-w-0 w-full rounded-xl border bg-white px-3 py-2 text-sm font-normal;
+    border-color: var(--control-border);
+    color: var(--text);
+}
+.toolbar {
+    @apply mb-4 flex flex-wrap items-center justify-between gap-4;
+}
+.toolbar h2 {
+    @apply text-lg font-semibold capitalize;
+    color: var(--text);
+}
+.navigation,
+.views {
+    @apply flex flex-wrap gap-1;
+}
+.toolbar button {
+    @apply inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold;
+    color: var(--text-secondary);
+    border-color: var(--border);
+}
+.views [aria-pressed='true'] {
+    color: #fff;
+    background: var(--brand);
+    border-color: var(--brand);
+}
+.dateRow {
+    @apply mb-5 flex flex-wrap items-end justify-between gap-4;
+}
+.dateRow p {
+    @apply max-w-md text-xs leading-6;
+    color: var(--text-secondary);
+}
+.list ul {
+    @apply divide-y;
+    border-color: var(--brand-soft);
+}
+.list li > button {
+    @apply flex min-w-0 w-full flex-wrap items-center gap-5 rounded-xl px-3 py-5 text-left;
+}
+.list li > button:hover {
+    background: var(--brand-soft);
+}
+.listDate {
+    @apply flex w-64 max-w-full flex-wrap items-center gap-2 text-xs capitalize;
+    color: var(--text-secondary);
+}
+.listDate strong {
+    @apply block w-full text-sm;
+    color: var(--text);
+}
+.listPatient {
+    @apply flex min-w-0 flex-1 flex-col gap-2 text-sm break-words;
+    color: var(--text);
+}
+.listPatient > span {
+    @apply text-xs;
+    color: var(--text-secondary);
+}
+.legend {
+    @apply mt-5 flex flex-wrap gap-2;
+}
+.scheduled,
+.confirmed,
+.attended,
+.noShow,
+.cancelled {
+    @apply rounded-lg border px-3 py-1 text-[11px] font-semibold;
+}
+.scheduled {
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-color: var(--control-border);
+}
+.confirmed {
+    color: #285b55;
+    background: #e5f1ee;
+    border-color: #b8d5ce;
+}
+.attended {
+    color: #485b80;
+    background: #eaf0f9;
+    border-color: #c4cfe1;
+}
+.noShow {
+    color: #8b6035;
+    background: #fbf1e5;
+    border-color: #e5cdb1;
+}
+.cancelled {
+    color: #7c5960;
+    background: #f7ecee;
+    border-color: #e2c9ce;
+}
+.empty {
+    @apply py-12 text-center text-sm leading-6;
+    color: var(--text-secondary);
+}
+.panel button:focus-visible,
+.heading button:focus-visible,
+.panel input:focus-visible,
+.panel select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+@media (max-width: 767px) {
+    .panel {
+        @apply p-3;
+    }
+    .listPatient {
+        @apply min-w-full;
+    }
+    .toolbar h2 {
+        @apply order-first w-full;
+    }
+    .dateRow p {
+        @apply w-full;
+    }
+}

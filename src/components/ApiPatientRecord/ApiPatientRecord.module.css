@@ -1,0 +1,108 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0;
+    color: var(--text);
+}
+.root > a {
+    @apply mb-5 inline-flex min-h-11 items-center text-xs font-semibold underline;
+    color: var(--brand);
+}
+.root > header {
+    @apply rounded-2xl border bg-white p-6;
+    border-color: var(--border);
+}
+.root > header > p {
+    @apply mb-2 text-xs font-semibold tracking-wider;
+    color: var(--text-secondary);
+}
+.root h1 {
+    @apply mb-4 text-3xl leading-snug font-semibold;
+    overflow-wrap: anywhere;
+}
+.status {
+    @apply inline-flex rounded-full border px-3 py-1 text-xs font-semibold;
+    background: var(--brand-soft);
+    border-color: var(--control-border);
+    color: var(--brand);
+}
+.actions {
+    @apply mt-5 flex flex-wrap gap-3;
+}
+.edit {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl px-4 py-3 text-xs font-semibold;
+    background: var(--brand);
+    color: white;
+}
+.technical {
+    @apply mt-5 border-t pt-4 text-xs;
+    border-color: var(--border);
+    color: var(--text-secondary);
+}
+.technical summary {
+    @apply w-fit cursor-pointer font-semibold;
+}
+.technical p {
+    @apply mt-3;
+}
+.technical span {
+    overflow-wrap: anywhere;
+}
+.personalHeading {
+    @apply mt-8;
+}
+.personal {
+    @apply mt-4 mb-6 grid min-w-0 gap-6 rounded-2xl border bg-white p-6 md:grid-cols-2;
+    border-color: var(--border);
+}
+.personal dt {
+    @apply mb-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.personal dd {
+    @apply m-0 text-sm leading-7;
+    overflow-wrap: anywhere;
+}
+.note {
+    @apply mb-6 rounded-xl p-4 text-xs leading-6;
+    background: var(--brand-tint);
+    color: var(--text-secondary);
+}
+.root h2 {
+    @apply mb-4 text-xl font-semibold;
+}
+.zone {
+    @apply mb-5 text-xs;
+    color: var(--text-secondary);
+}
+.history {
+    @apply grid gap-3;
+}
+.history button {
+    @apply flex min-w-0 w-full flex-col gap-2 rounded-xl border bg-white p-5 text-left;
+    border-color: var(--border);
+}
+.history button[aria-pressed='true'] {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+}
+.history time {
+    @apply text-sm font-semibold;
+    color: var(--text);
+}
+.history span {
+    @apply text-xs;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+.history strong {
+    @apply text-sm font-medium;
+    overflow-wrap: anywhere;
+}
+.root button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.root button:focus-visible,
+.root a:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
