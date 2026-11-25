@@ -38,14 +38,10 @@
     @apply mt-3 text-[10px] leading-6;
     color: var(--text-secondary);
 }
-.remove,
-.actions button {
+.remove {
     @apply mt-3 min-h-11 rounded-lg border px-3 text-[11px];
     border-color: var(--border);
     color: var(--text-secondary);
-}
-.actions {
-    @apply flex flex-wrap items-center gap-3 text-xs;
 }
 @media (max-width: 650px) {
     .fields {

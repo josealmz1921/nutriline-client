@@ -1,4 +1,6 @@
 import Input from '../Input';
+import Autocomplete from '../Autocomplete';
+import { useActivitySearch } from './useActivitySearch';
 import Select from '../Select';
 import { validateActivity } from '../Habits/habitsValidation';
 import { useHabitActivity } from './useHabitActivity';
@@ -23,19 +25,32 @@ export default function HabitActivity({
     index: number;
     onDraftChange?: () => void;
 }) {
-    const { confirming, remove, requestRemoval, cancelRemoval } =
-        useHabitActivity(onDraftChange);
+    const { requestRemoval } = useHabitActivity(onDraftChange);
+    const {
+        options,
+        loading,
+        searchError,
+        message,
+        searchActivity,
+        selectActivity
+    } = useActivitySearch(onDraftChange);
     return (
         <fieldset className={styles.row}>
             <legend>Actividad {index + 1}</legend>
             <div className={styles.fields}>
-                <Input
-                    identifier="name"
+                <Autocomplete
+                    name="name"
                     id={`${name}.name`}
                     label={`Actividad · ${index + 1}`}
                     validate={validateActivity('name')}
                     maxLength={300}
-                    classes={classes}
+                    options={options}
+                    loading={loading}
+                    loadingMessage="Buscando actividades…"
+                    searchError={searchError}
+                    message={message}
+                    onSearchChange={searchActivity}
+                    onSelect={selectActivity}
                 />
                 <Input
                     identifier="duration"
@@ -76,31 +91,13 @@ export default function HabitActivity({
                 Sin MET y fuente no se calcula aporte; el tiempo y la actividad
                 sí se conservan.
             </p>
-            {confirming ? (
-                <div className={styles.actions}>
-                    <span>¿Descartar esta actividad?</span>
-                    <button
-                        type="button"
-                        onClick={cancelRemoval}
-                    >
-                        Conservar actividad
-                    </button>
-                    <button
-                        type="button"
-                        onClick={remove}
-                    >
-                        Confirmar eliminación de actividad
-                    </button>
-                </div>
-            ) : (
-                <button
-                    className={styles.remove}
-                    type="button"
-                    onClick={requestRemoval}
-                >
-                    Quitar actividad {index + 1}
-                </button>
-            )}
+            <button
+                className={styles.remove}
+                type="button"
+                onClick={requestRemoval}
+            >
+                Quitar actividad {index + 1}
+            </button>
         </fieldset>
     );
 }

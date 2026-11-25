@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
     useFieldState,
     useFormApi,
     useFormStateSelector,
     type ArrayFieldApi
 } from 'informed';
-import { activityCatalog } from '../Habits/activityCatalog';
 import {
     activitiesInactive,
     habitsInactive,
@@ -24,7 +23,6 @@ export function useHabitsFields(onDraftChange?: () => void) {
     );
     const value: unknown = JSON.parse(snapshot);
     const { value: consultationWeight } = useFieldState('weightKg');
-    const [search, setSearch] = useState('');
     const addActivity = (
         add: ArrayFieldApi['addWithInitialValue'],
         activity: HabitActivity
@@ -59,13 +57,6 @@ export function useHabitsFields(onDraftChange?: () => void) {
         consultationWeight,
         inactive: habitsInactive(value),
         activitiesHidden: activitiesInactive(value),
-        data: reviewHabits(value),
-        search,
-        setSearch,
-        matches: activityCatalog.filter((item) =>
-            item.name
-                .toLocaleLowerCase('es')
-                .includes(search.toLocaleLowerCase('es'))
-        )
+        data: reviewHabits(value)
     };
 }

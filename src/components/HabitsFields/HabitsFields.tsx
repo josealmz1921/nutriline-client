@@ -45,10 +45,7 @@ export default function HabitsFields({
         consultationWeight,
         inactive,
         activitiesHidden,
-        data,
-        search,
-        setSearch,
-        matches
+        data
     } = useHabitsFields(onDraftChange);
     return (
         <section
@@ -137,58 +134,11 @@ export default function HabitsFields({
                     >
                         {({ addWithInitialValue }) => (
                             <>
-                                <div className={styles.catalog}>
-                                    <label htmlFor="habits-activity-search">
-                                        Buscar deporte o actividad · Catálogo de
-                                        demostración
-                                    </label>
-                                    <input
-                                        id="habits-activity-search"
-                                        className={styles.input}
-                                        value={search}
-                                        onChange={(event) =>
-                                            setSearch(event.target.value)
-                                        }
-                                        placeholder="Ej. yoga o ciclismo"
-                                    />
-                                    <p>
-                                        Seis referencias exactas del catálogo
-                                        antiguo, sin validación clínica. Para
-                                        otra actividad usa captura libre y
-                                        transcribe el MET y su fuente si se
-                                        conocen.
-                                    </p>
-                                    <ul>
-                                        {matches.map((item) => (
-                                            <li key={item.id}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        addActivity(
-                                                            addWithInitialValue,
-                                                            {
-                                                                name: item.name,
-                                                                duration: '',
-                                                                unit: '',
-                                                                met: item.met,
-                                                                source: `Catálogo histórico deportsmets · ${item.id} · sin validación clínica`
-                                                            }
-                                                        )
-                                                    }
-                                                >
-                                                    {item.name} · {item.met} MET{' '}
-                                                    <LuPlus aria-hidden="true" />
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    {!matches.length && (
-                                        <p>
-                                            No hay coincidencias en este
-                                            subconjunto.
-                                        </p>
-                                    )}
-                                </div>
+                                <p>
+                                    Agrega una actividad y busca por nombre o
+                                    categoría en su campo. También puedes
+                                    capturarla libremente.
+                                </p>
                                 <ArrayField.Items>
                                     {({ name, index }) => (
                                         <HabitActivity
