@@ -93,48 +93,46 @@ it('presenta consultas y citas separadas y enlaza al detalle persistido', async 
     const id = '10000000-0000-4000-8000-000000000001';
     vi.stubGlobal(
         'fetch',
-        vi
-            .fn()
-            .mockResolvedValue(
-                new Response(
-                    JSON.stringify({
-                        ...empty,
-                        totals: {
-                            ...empty.totals,
-                            consultations: 1,
-                            upcomingAppointments: 1
-                        },
-                        recentConsultations: [
-                            {
-                                id,
-                                patientId: id,
-                                reason: 'Consulta ficticia',
-                                occurredAt: empty.asOf,
-                                createdAt: empty.asOf,
-                                patient: {
-                                    fullName: 'Paciente consulta',
-                                    archivedAt: empty.asOf
-                                }
+        vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    ...empty,
+                    totals: {
+                        ...empty.totals,
+                        consultations: 1,
+                        upcomingAppointments: 1
+                    },
+                    recentConsultations: [
+                        {
+                            id,
+                            patientId: id,
+                            reason: 'Consulta ficticia',
+                            occurredAt: empty.asOf,
+                            createdAt: empty.asOf,
+                            patient: {
+                                fullName: 'Paciente consulta',
+                                archivedAt: empty.asOf
                             }
-                        ],
-                        upcomingAppointments: [
-                            {
-                                id,
-                                patientId: id,
-                                reason: 'Cita independiente',
-                                startsAt: '2026-11-20T12:00:00.000Z',
-                                endsAt: '2026-11-20T13:00:00.000Z',
-                                status: 'confirmed',
-                                timeZone: 'UTC',
-                                patient: {
-                                    fullName: 'Paciente cita',
-                                    archivedAt: null
-                                }
+                        }
+                    ],
+                    upcomingAppointments: [
+                        {
+                            id,
+                            patientId: id,
+                            reason: 'Cita independiente',
+                            startsAt: '2026-11-20T12:00:00.000Z',
+                            endsAt: '2026-11-20T13:00:00.000Z',
+                            status: 'confirmed',
+                            timeZone: 'UTC',
+                            patient: {
+                                fullName: 'Paciente cita',
+                                archivedAt: null
                             }
-                        ]
-                    })
-                )
+                        }
+                    ]
+                })
             )
+        )
     );
     renderHome();
     expect(

@@ -64,16 +64,14 @@ async function reviewAll() {
 it('usa el paciente del servidor y no monta captura para archivados', async () => {
     vi.stubGlobal(
         'fetch',
-        vi
-            .fn()
-            .mockResolvedValue(
-                new Response(
-                    JSON.stringify({
-                        ...assessmentPatient,
-                        archivedAt: '2026-11-01T00:00:00Z'
-                    })
-                )
+        vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    ...assessmentPatient,
+                    archivedAt: '2026-11-01T00:00:00Z'
+                })
             )
+        )
     );
     renderCapture();
     expect(

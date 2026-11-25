@@ -194,19 +194,17 @@ it('no envía un PATCH sin cambios', async () => {
     expect(fetchMock).not.toHaveBeenCalled();
 });
 it('conserva borrador y permite corregir un error 400 sin fallback', async () => {
-    const fetchMock = vi
-        .fn()
-        .mockResolvedValue(
-            new Response(
-                JSON.stringify({
-                    error: {
-                        message: 'Correo rechazado',
-                        requestId: 'req-form'
-                    }
-                }),
-                { status: 400 }
-            )
-        );
+    const fetchMock = vi.fn().mockResolvedValue(
+        new Response(
+            JSON.stringify({
+                error: {
+                    message: 'Correo rechazado',
+                    requestId: 'req-form'
+                }
+            }),
+            { status: 400 }
+        )
+    );
     vi.stubGlobal('fetch', fetchMock);
     renderForm();
     const user = await fillRequired();
@@ -387,16 +385,14 @@ it('deshabilita el envío mientras está pendiente y evita doble clic', async ()
 it('la edición archivada no monta campos ni permite guardar', async () => {
     vi.stubGlobal(
         'fetch',
-        vi
-            .fn()
-            .mockResolvedValue(
-                new Response(
-                    JSON.stringify({
-                        ...patient,
-                        archivedAt: '2026-11-01T00:00:00Z'
-                    })
-                )
+        vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    ...patient,
+                    archivedAt: '2026-11-01T00:00:00Z'
+                })
             )
+        )
     );
     render(
         <QueryClientProvider client={queryClient}>

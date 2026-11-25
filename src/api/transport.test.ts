@@ -40,19 +40,17 @@ describe('Configuración y transporte API', () => {
     it('conserva el error estructurado y su referencia', async () => {
         vi.stubGlobal(
             'fetch',
-            vi
-                .fn()
-                .mockResolvedValue(
-                    new Response(
-                        JSON.stringify({
-                            error: {
-                                message: 'Sin permiso',
-                                requestId: 'req-test'
-                            }
-                        }),
-                        { status: 403 }
-                    )
+            vi.fn().mockResolvedValue(
+                new Response(
+                    JSON.stringify({
+                        error: {
+                            message: 'Sin permiso',
+                            requestId: 'req-test'
+                        }
+                    }),
+                    { status: 403 }
                 )
+            )
         );
         await expect(request('/patients')).rejects.toMatchObject({
             status: 403,

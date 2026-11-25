@@ -26,18 +26,16 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 it('elige paciente real paginado y revisa con su versión, sin enviar escritura', async () => {
-    const fetchMock = vi
-            .fn()
-            .mockImplementation(() =>
-                Promise.resolve(
-                    new Response(
-                        JSON.stringify({
-                            data: [assessmentPatient],
-                            meta: { page: 1, pageSize: 5, total: 1 }
-                        })
-                    )
+    const fetchMock = vi.fn().mockImplementation(() =>
+            Promise.resolve(
+                new Response(
+                    JSON.stringify({
+                        data: [assessmentPatient],
+                        meta: { page: 1, pageSize: 5, total: 1 }
+                    })
                 )
-            ),
+            )
+        ),
         review = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     render(
