@@ -24,6 +24,13 @@ export function useApiConsultations() {
     const [filters, setFilters] = useState(initialFilters);
     const [debounced, setDebounced] = useState('');
     const [page, setPage] = useState(1);
+    const [selectedConsultation, setSelectedConsultation] = useState<
+        string | null
+    >(null);
+    const closeConsultation = useCallback(
+        () => setSelectedConsultation(null),
+        []
+    );
     const [choosingPatient, setChoosingPatient] = useState(false);
     const [patientSearch, setPatientSearch] = useState('');
     const [patientDebounced, setPatientDebounced] = useState('');
@@ -94,6 +101,9 @@ export function useApiConsultations() {
     };
     const closePatientChoice = useCallback(() => setChoosingPatient(false), []);
     return {
+        selectedConsultation,
+        selectConsultation: setSelectedConsultation,
+        closeConsultation,
         headingRef,
         formApi,
         filters,

@@ -12,9 +12,11 @@ type DirectoryEntry = {
     >;
 };
 export default function ConsultationDirectory({
-    entries
+    entries,
+    onSelect
 }: {
     entries: readonly DirectoryEntry[];
+    onSelect?: (id: string) => void;
 }) {
     return (
         <table
@@ -107,13 +109,25 @@ export default function ConsultationDirectory({
                             role="cell"
                             className={styles.action}
                         >
-                            <Link
-                                to={`/dashboard/consultas/${consultation.id}`}
-                                aria-label={`Ver consulta ${consultation.id} de ${patient.name}`}
-                            >
-                                Ver consulta{' '}
-                                <LuArrowUpRight aria-hidden="true" />
-                            </Link>
+                            {onSelect ? (
+                                <button
+                                    type="button"
+                                    onClick={() => onSelect(consultation.id)}
+                                    aria-label={`Ver consulta ${consultation.id} de ${patient.name}`}
+                                    aria-haspopup="dialog"
+                                >
+                                    Ver consulta{' '}
+                                    <LuArrowUpRight aria-hidden="true" />
+                                </button>
+                            ) : (
+                                <Link
+                                    to={`/dashboard/consultas/${consultation.id}`}
+                                    aria-label={`Ver consulta ${consultation.id} de ${patient.name}`}
+                                >
+                                    Ver consulta{' '}
+                                    <LuArrowUpRight aria-hidden="true" />
+                                </Link>
+                            )}
                         </td>
                     </tr>
                 ))}

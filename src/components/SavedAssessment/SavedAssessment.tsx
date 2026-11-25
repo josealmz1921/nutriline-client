@@ -6,6 +6,7 @@ import { recallMeals, reviewRecall } from '../DietaryRecall/recallModel';
 import { habitNumbers, reviewHabits } from '../Habits/habitsModel';
 import { reviewFormulas } from '../AssessmentFormulas/formulaModel';
 import FormulaReview from '../FormulaReview';
+import ConsultationSection from '../ConsultationSection';
 import styles from './SavedAssessment.module.css';
 import {
     formatDateOnly,
@@ -21,7 +22,13 @@ const availability = (value: unknown) =>
           : 'Capturado';
 const text = (value: unknown) =>
     typeof value === 'string' && value.trim() ? value : 'Sin registrar';
-export default function SavedAssessment({ data }: { data: SavedData }) {
+export default function SavedAssessment({
+    data,
+    collapsible = false
+}: {
+    data: SavedData;
+    collapsible?: boolean;
+}) {
     const c = data.captures;
     const recall = reviewRecall(c.recall);
     const habits = reviewHabits(c.habits);
@@ -32,7 +39,11 @@ export default function SavedAssessment({ data }: { data: SavedData }) {
     const results = server ? (supported ? server.results : []) : data.results;
     return (
         <article
-            className={styles.root}
+            className={
+                collapsible
+                    ? `${styles.root} ${styles.collapsible}`
+                    : styles.root
+            }
             aria-label="Evaluación guardada"
         >
             <header>
@@ -95,16 +106,20 @@ export default function SavedAssessment({ data }: { data: SavedData }) {
                     </div>
                 </dl>
             </header>
-            <section>
-                <h3>Signos y síntomas referidos</h3>
+            <ConsultationSection
+                title="Signos y síntomas referidos"
+                collapsible={collapsible}
+            >
                 <p>
                     {data.symptoms.length
                         ? data.symptoms.join(', ')
                         : 'No registrados; no confirma ausencia.'}
                 </p>
-            </section>
-            <section>
-                <h3>Antropometría</h3>
+            </ConsultationSection>
+            <ConsultationSection
+                title="Antropometría"
+                collapsible={collapsible}
+            >
                 <p>
                     {availability(c.anthropometry.measurementAvailability)}.
                     Ausente no equivale a cero.
@@ -141,10 +156,20 @@ export default function SavedAssessment({ data }: { data: SavedData }) {
                         </dl>
                     </>
                 )}
-            </section>
-            <BiochemistryReview data={reviewBiochemistry(c.biochemistry)} />
-            <section>
-                <h3>Recordatorio de 24 horas</h3>
+            </ConsultationSection>
+            {collapsible ? (
+                <ConsultationSection title="Bioquímica">
+                    <BiochemistryReview
+                        data={reviewBiochemistry(c.biochemistry)}
+                    />
+                </ConsultationSection>
+            ) : (
+                <BiochemistryReview data={reviewBiochemistry(c.biochemistry)} />
+            )}
+            <ConsultationSection
+                title="Recordatorio de 24 horas"
+                collapsible={collapsible}
+            >
                 <p>
                     {availability(recall.availability)}. Describe consumo
                     declarado, no una dieta prescrita.
@@ -183,9 +208,11 @@ export default function SavedAssessment({ data }: { data: SavedData }) {
                             )}
                         </section>
                     ))}
-            </section>
-            <section>
-                <h3>Hábitos y actividad física</h3>
+            </ConsultationSection>
+            <ConsultationSection
+                title="Hábitos y actividad física"
+                collapsible={collapsible}
+            >
                 <p>{availability(habits.availability)}</p>
                 {habits.availability === 'captured' && (
                     <>
@@ -227,12 +254,11 @@ export default function SavedAssessment({ data }: { data: SavedData }) {
                         </ul>
                     </>
                 )}
-            </section>
-            <section>
-                <h3>
-                    Resultados numéricos guardados
-                    {server ? ' · Servidor' : ' · Cliente histórico'}
-                </h3>
+            </ConsultationSection>
+            <ConsultationSection
+                title={`Resultados numéricos guardados${server ? ' · Servidor' : ' · Cliente histórico'}`}
+                collapsible={collapsible}
+            >
                 <p>
                     El cálculo no verifica la aplicabilidad clínica. Subtotales
                     R24 permanecen separados de totales completos; los métodos
@@ -268,13 +294,25 @@ export default function SavedAssessment({ data }: { data: SavedData }) {
                             </div>
                         ))}
                 </dl>
-            </section>
-            {(!server || supported) && (
-                <FormulaReview
-                    data={formulas}
-                    results={results.filter((row) => row.group === 'formulas')}
-                />
-            )}
+            </ConsultationSection>
+            {(!server || supported) &&
+                (collapsible ? (
+                    <ConsultationSection title="Fórmulas de evaluación">
+                        <FormulaReview
+                            data={formulas}
+                            results={results.filter(
+                                (row) => row.group === 'formulas'
+                            )}
+                        />
+                    </ConsultationSection>
+                ) : (
+                    <FormulaReview
+                        data={formulas}
+                        results={results.filter(
+                            (row) => row.group === 'formulas'
+                        )}
+                    />
+                ))}
             {server && (
                 <details>
                     <summary>

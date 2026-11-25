@@ -18,6 +18,7 @@ import { errorMessage } from '../../api/errors';
 import { initialFilters, useApiConsultations } from './useApiConsultations';
 import styles from './ApiConsultations.module.css';
 import Pagination from '../Pagination';
+import ConsultationDialog from '../ConsultationDialog';
 
 const statusOptions = [
     { value: 'all', label: 'Todos los pacientes' },
@@ -188,7 +189,10 @@ export default function ApiConsultations() {
                             <p role="status">Actualizando consultas…</p>
                         )}
                         {state.entries.length ? (
-                            <ConsultationDirectory entries={state.entries} />
+                            <ConsultationDirectory
+                                entries={state.entries}
+                                onSelect={state.selectConsultation}
+                            />
                         ) : (
                             <p role="status">
                                 {state.total
@@ -215,6 +219,12 @@ export default function ApiConsultations() {
                     </>
                 )}
             </section>
+            {state.selectedConsultation && (
+                <ConsultationDialog
+                    id={state.selectedConsultation}
+                    onClose={state.closeConsultation}
+                />
+            )}
             {state.choosingPatient && (
                 <Dialog
                     isOpen

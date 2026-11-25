@@ -1,0 +1,20 @@
+@reference "../../index.css";
+.root {
+    @apply my-3 min-w-0 rounded-xl border;
+    border-color: var(--border);
+}
+.heading {
+    @apply flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm;
+    background: var(--brand-soft);
+    color: var(--text);
+}
+.heading:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -3px;
+}
+.panel {
+    @apply min-w-0 p-4;
+}
+.panel[hidden] {
+    display: none;
+}

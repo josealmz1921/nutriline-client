@@ -43,7 +43,8 @@
 .archived svg {
     @apply size-3;
 }
-.action a {
+.action a,
+.action button {
     @apply inline-flex min-h-11 items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold hover:bg-[var(--brand-soft)];
     color: var(--brand);
 }
@@ -80,7 +81,8 @@
         @apply mt-auto border-t pt-3 pb-0;
         border-color: var(--brand-soft);
     }
-    .action a {
+    .action a,
+    .action button {
         @apply w-full justify-between;
     }
 }

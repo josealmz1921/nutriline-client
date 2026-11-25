@@ -1,1 +1,1 @@
-export { default } from './ApiMenus';
+export { default } from "./ApiMenus";

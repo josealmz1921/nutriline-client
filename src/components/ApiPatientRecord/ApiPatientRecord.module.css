@@ -1,6 +1,8 @@
 @reference "../../index.css";
 .root {
     @apply min-w-0;
+    container-type: inline-size;
+    container-name: patient-record;
     color: var(--text);
 }
 .root > a {
@@ -8,7 +10,7 @@
     color: var(--brand);
 }
 .root > header {
-    @apply rounded-2xl border bg-white p-6;
+    @apply rounded-2xl border bg-white p-5;
     border-color: var(--border);
 }
 .root > header > p {
@@ -16,7 +18,7 @@
     color: var(--text-secondary);
 }
 .root h1 {
-    @apply mb-4 text-3xl leading-snug font-semibold;
+    @apply mb-2 text-2xl leading-snug font-semibold;
     overflow-wrap: anywhere;
 }
 .status {
@@ -26,7 +28,7 @@
     color: var(--brand);
 }
 .actions {
-    @apply mt-5 flex flex-wrap gap-3;
+    @apply mt-4 flex flex-wrap gap-3;
 }
 .edit {
     @apply inline-flex min-h-12 items-center justify-center rounded-xl px-4 py-3 text-xs font-semibold;
@@ -48,7 +50,7 @@
     overflow-wrap: anywhere;
 }
 .personalHeading {
-    @apply mt-8;
+    @apply mt-0;
 }
 .personal {
     @apply mt-4 mb-6 grid min-w-0 gap-6 rounded-2xl border bg-white p-6 md:grid-cols-2;
@@ -81,9 +83,86 @@
     @apply flex min-w-0 w-full flex-col gap-2 rounded-xl border bg-white p-5 text-left;
     border-color: var(--border);
 }
-.history button[aria-pressed='true'] {
+.history button[aria-expanded='true'] {
     border-color: var(--brand);
     background: var(--brand-tint);
+}
+.tabs {
+    @apply mt-5 mb-5 hidden gap-1 rounded-xl border p-1;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.mobileNavigation {
+    @apply my-5 flex min-w-0 flex-col gap-2;
+}
+.mobileNavigation label {
+    @apply text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.mobileNavigation select {
+    @apply min-h-12 w-full min-w-0 rounded-xl border px-3 py-2 text-base;
+    border-color: var(--control-border);
+    color: var(--text);
+    background: var(--surface);
+}
+.mobileNavigation select:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+@container patient-record (min-width: 640px) {
+    .tabs {
+        display: flex;
+    }
+    .mobileNavigation {
+        display: none;
+    }
+}
+.tabs button {
+    @apply min-h-11 shrink-0 flex-1 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap;
+    color: var(--text-secondary);
+}
+.tabs button[aria-selected='true'] {
+    background: var(--brand);
+    color: white;
+}
+.panel {
+    @apply min-w-0;
+}
+.panel[hidden] {
+    display: none;
+}
+.overview {
+    @apply mb-5 grid gap-4 rounded-xl border p-5 sm:grid-cols-2 xl:grid-cols-4;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.overview dt {
+    @apply mb-2 text-xs font-semibold;
+    color: var(--text-secondary);
+}
+.overview dd {
+    @apply text-sm font-semibold break-words;
+}
+.summaryGrid {
+    @apply grid gap-4 lg:grid-cols-2;
+}
+.card {
+    @apply min-w-0 rounded-xl border p-5;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.card h3 {
+    @apply mb-3 text-base font-semibold;
+}
+.card p {
+    @apply my-3 text-sm leading-6 break-words;
+    color: var(--text-secondary);
+}
+.secondary {
+    @apply mr-3 my-2 inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-xs font-semibold;
+    border-color: var(--control-border);
+    background: var(--brand-soft);
+    color: var(--brand);
 }
 .history time {
     @apply text-sm font-semibold;

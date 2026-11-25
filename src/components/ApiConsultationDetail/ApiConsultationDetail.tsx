@@ -7,6 +7,7 @@ import { useApiConsultationDetail } from './useApiConsultationDetail';
 import styles from './ApiConsultationDetail.module.css';
 import SavedAssessment from '../SavedAssessment';
 import SavedConsultationPdf from '../SavedConsultationPdf';
+import ConsultationSection from '../ConsultationSection';
 import {
     formatInstantDate,
     formatInstantTime,
@@ -74,8 +75,12 @@ export default function ApiConsultationDetail({
                     <dd>{formatTimeZone(timeZone)}</dd>
                 </div>
             </dl>
-            <h3>Motivo de la consulta</h3>
-            <p className={styles.reason}>{consultation.reason}</p>
+            <ConsultationSection
+                title="Motivo de la consulta"
+                defaultOpen
+            >
+                <p className={styles.reason}>{consultation.reason}</p>
+            </ConsultationSection>
             {saved && (
                 <p role="status">
                     Consulta y evaluación guardadas juntas en el servidor. No
@@ -91,7 +96,10 @@ export default function ApiConsultationDetail({
             {consultation.assessmentVersion ? (
                 consultation.assessmentVersion === 1 &&
                 consultation.assessment ? (
-                    <SavedAssessment data={consultation.assessment} />
+                    <SavedAssessment
+                        data={consultation.assessment}
+                        collapsible
+                    />
                 ) : (
                     <p role="alert">
                         La evaluación está guardada, pero esta versión del
@@ -100,8 +108,7 @@ export default function ApiConsultationDetail({
                     </p>
                 )
             ) : (
-                <>
-                    <h3>Mediciones registradas</h3>
+                <ConsultationSection title="Mediciones registradas">
                     {measurements ? (
                         <>
                             <p>
@@ -144,30 +151,32 @@ export default function ApiConsultationDetail({
                             ceros.
                         </p>
                     )}
-                </>
+                </ConsultationSection>
             )}
-            <h3>Cálculos del servidor</h3>
-            {consultation.calculations.length ? (
-                <dl>
-                    {consultation.calculations.map((result) => (
-                        <div
-                            key={`${result.methodCode}-${result.methodVersion}`}
-                        >
-                            <dt>
-                                {result.methodCode} · Versión{' '}
-                                {result.methodVersion}
-                            </dt>
-                            <dd>
-                                {result.value} {result.unit}
-                            </dd>
-                        </div>
-                    ))}
-                </dl>
-            ) : (
-                <p>Sin cálculos registrados.</p>
-            )}
-            <h3>Notas</h3>
-            <p>{consultation.notes || 'Sin notas registradas.'}</p>
+            <ConsultationSection title="Cálculos del servidor">
+                {consultation.calculations.length ? (
+                    <dl>
+                        {consultation.calculations.map((result) => (
+                            <div
+                                key={`${result.methodCode}-${result.methodVersion}`}
+                            >
+                                <dt>
+                                    {result.methodCode} · Versión{' '}
+                                    {result.methodVersion}
+                                </dt>
+                                <dd>
+                                    {result.value} {result.unit}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                ) : (
+                    <p>Sin cálculos registrados.</p>
+                )}
+            </ConsultationSection>
+            <ConsultationSection title="Notas">
+                <p>{consultation.notes || 'Sin notas registradas.'}</p>
+            </ConsultationSection>
             <p className={styles.notice}>
                 Requiere revisión profesional. Las consultas históricas muestran
                 únicamente la información que se guardó.

@@ -1,95 +1,98 @@
 @reference "../../index.css";
 .root {
-    @apply mt-8 mb-8 min-w-0 rounded-2xl border bg-white p-5 sm:p-6;
-    border-color: var(--border);
-    color: var(--text);
+  @apply mt-8 mb-8 min-w-0 rounded-2xl border bg-white p-5 sm:p-6;
+  border-color: var(--border);
+  color: var(--text);
 }
 .root h2 {
-    @apply mb-3 text-xl font-semibold;
+  @apply mb-3 text-xl font-semibold;
 }
 .root h3 {
-    @apply my-5 text-xl leading-snug font-semibold;
+  @apply my-5 text-xl leading-snug font-semibold;
 }
 .root h4 {
-    @apply mb-3 text-lg font-semibold;
+  @apply mb-3 text-lg font-semibold;
 }
 .root h5 {
-    @apply mb-4 text-sm font-semibold;
+  @apply mb-4 text-sm font-semibold;
 }
 .root p,
 .root li {
-    @apply my-3 text-sm leading-7 whitespace-pre-wrap;
-    overflow-wrap: anywhere;
+  @apply my-3 text-sm leading-7 whitespace-pre-wrap;
+  overflow-wrap: anywhere;
 }
 .root nav {
-    @apply flex flex-wrap items-center gap-3;
+  @apply flex flex-wrap items-center gap-3;
 }
-.root button {
-    @apply my-2 mr-3 min-h-12 rounded-xl border px-4 py-3 text-xs font-semibold;
-    border-color: var(--control-border);
-    background: var(--surface);
-    color: var(--brand);
+.action,
+.menuList button {
+  @apply my-2 mr-3 min-h-12 rounded-xl border px-4 py-3 text-xs font-semibold;
+  border-color: var(--control-border);
+  background: var(--surface);
+  color: var(--brand);
 }
-.root button:hover {
-    background: var(--brand-tint);
+.action:hover,
+.menuList button:hover {
+  background: var(--brand-tint);
 }
-.root button:disabled {
-    @apply cursor-not-allowed opacity-50;
+.action:disabled,
+.menuList button:disabled {
+  @apply cursor-not-allowed opacity-50;
 }
 .root .help {
-    @apply text-xs leading-6;
-    color: var(--text-secondary);
+  @apply text-xs leading-6;
+  color: var(--text-secondary);
 }
 .menuList {
-    @apply my-5 grid gap-3;
+  @apply my-5 grid gap-3;
 }
 .menuList li {
-    @apply m-0;
+  @apply m-0;
 }
 .menuList button {
-    @apply m-0 flex w-full flex-wrap items-center justify-between gap-3 p-4 text-left text-sm font-semibold;
+  @apply m-0 flex w-full flex-wrap items-center justify-between gap-3 p-4 text-left text-sm font-semibold;
 }
-.menuList button[aria-pressed='true'] {
-    border-color: var(--brand);
-    background: var(--brand-tint);
+.menuList button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-tint);
 }
 .menuList span {
-    @apply text-xs font-medium;
-    color: var(--text-secondary);
+  @apply text-xs font-medium;
+  color: var(--text-secondary);
 }
 .detail {
-    @apply mt-6 border-t pt-2;
-    border-color: var(--border);
+  @apply mt-6 border-t pt-2;
+  border-color: var(--border);
 }
 .root dt {
-    @apply mb-2 text-xs font-semibold;
-    color: var(--text-secondary);
+  @apply mb-2 text-xs font-semibold;
+  color: var(--text-secondary);
 }
 .root dd {
-    @apply m-0 text-sm leading-7 whitespace-pre-wrap;
-    overflow-wrap: anywhere;
+  @apply m-0 text-sm leading-7 whitespace-pre-wrap;
+  overflow-wrap: anywhere;
 }
 .identity {
-    @apply mb-6 grid gap-5 rounded-xl p-5 md:grid-cols-2;
-    background: var(--brand-tint);
+  @apply mb-6 grid gap-5 rounded-xl p-5 md:grid-cols-2;
+  background: var(--brand-tint);
 }
 .meal {
-    @apply my-5 rounded-xl border p-5;
-    border-color: var(--border);
+  @apply my-5 rounded-xl border p-5;
+  border-color: var(--border);
 }
 .root .mealTime {
-    @apply text-xs font-medium;
-    color: var(--text-secondary);
+  @apply text-xs font-medium;
+  color: var(--text-secondary);
 }
 .meal li {
-    @apply border-t py-5 first:border-t-0;
-    border-color: var(--border);
+  @apply border-t py-5 first:border-t-0;
+  border-color: var(--border);
 }
 .meal dl,
 .followUp {
-    @apply grid gap-5;
+  @apply grid gap-5;
 }
 .followUp {
-    @apply rounded-xl p-5;
-    background: var(--brand-tint);
+  @apply rounded-xl p-5;
+  background: var(--brand-tint);
 }

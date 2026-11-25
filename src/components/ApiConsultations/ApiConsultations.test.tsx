@@ -64,7 +64,7 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-it('lee el historial real, distingue archivados y enlaza a detalle y expediente', async () => {
+it('lee el historial real, distingue archivados y ofrece detalle en diálogo y expediente', async () => {
     const fetcher = vi.fn<(url: string) => Promise<Response>>(async () =>
         reply({
             ...page,
@@ -90,12 +90,57 @@ it('lee el historial real, distingue archivados y enlaza a detalle y expediente'
     expect(screen.getByText('Paciente archivado')).toBeTruthy();
     expect(
         screen
-            .getByRole('link', { name: `Ver consulta ${id} de Paciente API` })
-            .getAttribute('href')
-    ).toBe(`/dashboard/consultas/${id}`);
+            .getByRole('button', { name: `Ver consulta ${id} de Paciente API` })
+            .getAttribute('aria-haspopup')
+    ).toBe('dialog');
     expect(screen.queryByText(/Historial ficticio/)).toBeNull();
     expect(screen.queryByText(/Previsualizar estados/)).toBeNull();
     expect(String(fetcher.mock.calls[0]?.[0])).toContain('/consultations?');
+});
+it('abre el detalle en diálogo, conserva filtros y devuelve foco al cerrar con Escape', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) =>
+            reply(
+                new URL(url).pathname.endsWith(`/${id}`)
+                    ? {
+                          ...row,
+                          notes: 'Nota guardada',
+                          anthropometry: null,
+                          calculations: []
+                      }
+                    : page
+            )
+        )
+    );
+    renderDirectory();
+    const trigger = await screen.findByRole('button', {
+        name: `Ver consulta ${id} de Paciente API`
+    });
+    await user.click(trigger);
+    const dialog = await screen.findByRole('dialog', {
+        name: 'Detalle de consulta guardada'
+    });
+    await within(dialog).findByText('Seguimiento API');
+    const notes = within(dialog).getByRole('button', { name: 'Notas' });
+    expect(notes.getAttribute('aria-expanded')).toBe('false');
+    await user.click(notes);
+    expect(within(dialog).getByText('Nota guardada')).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(
+        (screen.getByLabelText('Buscar consultas') as HTMLInputElement).value
+    ).toBe('');
+    await user.click(trigger);
+    expect(
+        await screen.findByRole('dialog', {
+            name: 'Detalle de consulta guardada'
+        })
+    ).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Cerrar formulario' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
 });
 it('pagina en servidor y reinicia página al buscar, filtrar y restablecer', async () => {
     const fetcher = vi.fn(async (url: string) => {

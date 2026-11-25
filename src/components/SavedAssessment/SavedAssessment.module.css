@@ -63,3 +63,6 @@
     @apply text-xs leading-6;
     color: var(--text-secondary);
 }
+.collapsible > section {
+    @apply p-0;
+}
