@@ -3,13 +3,22 @@
     @apply min-w-0 rounded-xl border p-4;
     border-color: var(--border);
 }
-.root h4 {
-    @apply mb-4 text-sm font-semibold;
+.disclosure {
+    @apply overflow-visible rounded-xl;
 }
-.root > div > div {
-    @apply mt-4;
+.heading {
+    @apply flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold;
+    color: var(--text);
+    background: var(--brand-soft);
 }
-.add {
+.panel {
+    @apply flex flex-col gap-4 overflow-visible pt-4;
+}
+.panel[hidden] {
+    display: none;
+}
+.add,
+.toggle {
     @apply mt-4 flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold;
     color: var(--brand);
     border-color: var(--control-border);

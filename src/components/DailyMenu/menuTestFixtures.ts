@@ -1,4 +1,4 @@
-import { emptyMenu } from './menuModel';
+import { emptyMenu, menuMeals } from './menuModel';
 
 export function menuTestFixture() {
     const data = emptyMenu();
@@ -7,7 +7,8 @@ export function menuTestFixture() {
     data.recommendations =
         'Recomendación ficticia para pruebas, sin aprobación clínica.';
     data.nextReview = '2026-11-20';
-    for (const meal of Object.values(data.meals)) meal.status = 'notIncluded';
+    for (const { id } of menuMeals)
+        data.meals[id] = { status: 'notIncluded', time: '', preparations: [] };
     data.meals.breakfast = {
         status: 'included',
         time: '08:30',

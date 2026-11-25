@@ -3,8 +3,8 @@ import { apiRequest } from './client';
 import { ApiError } from './errors';
 import type { ApiPage } from './clinical';
 import {
-    emptyMenuPreparation,
     menuMeals,
+    menuEntries,
     validateMenu,
     type MenuData
 } from '../components/DailyMenu/menuModel';
@@ -38,7 +38,7 @@ export interface SavedMenu {
     professionalSnapshot: { id: string; displayName: string; timezone: string };
 }
 export interface MenuInput {
-    schemaVersion: 1;
+    schemaVersion: 3;
     clientRequestId: string;
     patientUpdatedAt: string;
     menu: MenuData;
@@ -106,19 +106,39 @@ export function captureMenu(raw: unknown): MenuData {
         throw new Error('Revisa los campos del menú antes de continuar.');
     if (clone.date < '1000-01-01')
         throw new Error('La fecha mínima del menú guardado es 1000-01-01.');
-    for (const { id } of menuMeals) {
+    for (const { id, label } of menuEntries(clone)) {
         const meal = clone.meals[id];
+        meal.label = label;
+        meal.status ||= 'notIncluded';
         meal.time ??= '';
         meal.preparations ??= [];
         if (meal.preparations.length > 50)
             throw new Error(
                 'Usa hasta 50 preparaciones por tiempo. No se truncará ninguna fila.'
             );
-        for (const row of meal.preparations)
-            for (const key of Object.keys(
-                emptyMenuPreparation()
-            ) as (keyof typeof row)[])
+        for (const row of meal.preparations) {
+            if (Array.isArray(row.ingredients) && row.ingredients.length === 0)
+                delete row.ingredients;
+            for (const field of ['instructions', 'substitutions'] as const) {
+                if (
+                    (row as unknown as Record<string, unknown>)[
+                        `${field}Enabled`
+                    ] === false
+                )
+                    row[field] = '';
+                delete (row as unknown as Record<string, unknown>)[
+                    `${field}Enabled`
+                ];
+            }
+            for (const key of [
+                'name',
+                'quantity',
+                'unit',
+                'instructions',
+                'substitutions'
+            ] as const)
                 row[key] ??= '';
+        }
     }
     clone.professional ??= '';
     clone.recommendations ??= '';
@@ -132,7 +152,7 @@ export function captureMenu(raw: unknown): MenuData {
 function assertSavedMenu(saved: SavedMenu) {
     if (
         !saved ||
-        saved.schemaVersion !== 1 ||
+        ![1, 2, 3].includes(saved.schemaVersion) ||
         saved.patientSnapshot?.id !== saved.patientId ||
         !saved.patientSnapshot?.fullName ||
         !Number.isInteger(saved.revision) ||
@@ -141,6 +161,13 @@ function assertSavedMenu(saved: SavedMenu) {
         saved.currentRevision < saved.revision ||
         !saved.professionalSnapshot?.displayName ||
         !saved.menu ||
+        (saved.schemaVersion === 1 &&
+            (Object.keys(saved.menu.meals ?? {}).length !== 5 ||
+                menuMeals.some(({ id }) => !saved.menu.meals[id]))) ||
+        (saved.schemaVersion >= 2 &&
+            Object.values(saved.menu.meals ?? {}).some(
+                (meal) => !meal.label?.trim()
+            )) ||
         Object.keys(validateMenu({ menu: saved.menu })).length
     )
         throw new ApiError(

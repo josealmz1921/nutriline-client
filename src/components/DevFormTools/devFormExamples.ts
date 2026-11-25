@@ -38,12 +38,7 @@ export function devFormExamples(
                 'menu.date': date,
                 'menu.professional': 'Profesional ficticio de desarrollo',
                 'menu.recommendations':
-                    'Ejemplo ficticio para revisar la interfaz. No es una recomendación clínica.',
-                'menu.meals.breakfast.status': 'included',
-                'menu.meals.firstSnack.status': 'included',
-                'menu.meals.lunch.status': 'included',
-                'menu.meals.secondSnack.status': 'included',
-                'menu.meals.dinner.status': 'included'
+                    'Ejemplo ficticio para revisar la interfaz. No es una recomendación clínica.'
             };
         case 'patient':
             return {

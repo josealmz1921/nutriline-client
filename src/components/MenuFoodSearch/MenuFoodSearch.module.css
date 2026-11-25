@@ -1,0 +1,46 @@
+@reference "../../index.css";
+.root {
+    @apply flex min-w-0 flex-col gap-3;
+}
+.help {
+    @apply text-xs leading-6;
+    color: var(--text-secondary);
+}
+.root label {
+    @apply text-sm font-semibold;
+}
+.search {
+    @apply flex flex-col gap-3 sm:flex-row;
+}
+.input {
+    @apply min-h-12 min-w-0 flex-1 rounded-xl border px-3 text-sm;
+    border-color: var(--control-border);
+}
+.action {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 py-2 text-sm font-semibold;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-color: var(--control-border);
+}
+.action:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.input:focus-visible,
+.action:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+.results {
+    @apply flex flex-col gap-2;
+}
+.results li {
+    @apply flex items-center justify-between gap-3 rounded-xl border p-3;
+    border-color: var(--border);
+}
+.results p {
+    @apply text-xs leading-6;
+    color: var(--text-secondary);
+}
+.pagination {
+    @apply flex flex-wrap items-center gap-3 text-sm;
+}

@@ -1,0 +1,50 @@
+@reference "../../index.css";
+.root {
+    @apply flex min-w-0 flex-col gap-1;
+}
+.label {
+    @apply text-sm font-bold;
+}
+.control {
+    @apply relative min-w-0;
+}
+.input {
+    @apply h-12 w-full rounded-3xl border bg-white px-3 text-base;
+    color: var(--text);
+    border-color: var(--control-border);
+}
+.input:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+.input[aria-invalid='true'] {
+    border-color: #a64136;
+}
+.input:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.popup {
+    @apply absolute top-full left-0 z-30 mt-2 w-full rounded-xl border bg-white p-2 shadow-lg;
+    border-color: var(--border);
+}
+.list {
+    @apply max-h-64 overflow-y-auto;
+}
+.option {
+    @apply flex cursor-pointer flex-col gap-1 rounded-lg px-3 py-2 text-sm;
+}
+.option[aria-selected='true'] {
+    background: var(--brand-soft);
+}
+.option small,
+.status,
+.message {
+    @apply text-xs leading-5;
+    color: var(--text-secondary);
+}
+.status {
+    @apply p-2;
+}
+.message[role='alert'] {
+    color: #a64136;
+}

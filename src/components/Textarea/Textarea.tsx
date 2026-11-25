@@ -16,6 +16,7 @@ interface Props extends InputProps {
 
 function Textarea({
     identifier,
+    id = identifier,
     label,
     required,
     placeholder,
@@ -41,7 +42,7 @@ function Textarea({
             {label && (
                 <label
                     className={`${classes.label} ${requiredClass}`}
-                    htmlFor={identifier}
+                    htmlFor={id}
                 >
                     {label}
                 </label>
@@ -56,10 +57,10 @@ function Textarea({
                             after ? classes.hasAfter : ''
                         }`}
                         formatter={formatter}
-                        id={identifier}
+                        id={id}
                         name={identifier}
                         required={required}
-                        aria-describedby={`${identifier}-error`}
+                        aria-describedby={`${id}-error`}
                         placeholder={placeholder}
                         validate={validate}
                         showErrorIfError={false}
@@ -70,7 +71,10 @@ function Textarea({
 
                     {after && <div className={classes.after}>{after}</div>}
                 </div>
-                <Message field={identifier} />
+                <Message
+                    field={identifier}
+                    id={`${id}-error`}
+                />
             </div>
         </div>
     );

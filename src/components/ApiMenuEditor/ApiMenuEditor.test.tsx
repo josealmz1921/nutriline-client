@@ -20,6 +20,7 @@ import { savedMenuFixture } from '../ApiMenus/menuTestFixtures';
 import ApiMenuEditor from './ApiMenuEditor';
 import { useApiMenuEditor } from './useApiMenuEditor';
 import * as confirmations from '../Dialog/confirmDiscard';
+import { captureMenu } from '../../api/menus';
 beforeEach(() => {
     clearSession();
     acceptSession(assessmentGrant);
@@ -140,7 +141,8 @@ it('revisar no envía; confirmar guarda una nueva revisión con captura completa
     expect(url).toContain('/menus/synthetic-menu');
     expect(init.method).toBe('PATCH');
     expect(input.expectedRevision).toBe(1);
-    expect(input.menu).toEqual(saved.menu);
+    expect(input.menu).toEqual(captureMenu(saved.menu));
+    expect(input.schemaVersion).toBe(3);
     expect(input.patientUpdatedAt).toBe(assessmentPatient.updatedAt);
     expect(input).not.toHaveProperty('assessment');
     expect(input).not.toHaveProperty('recall');
@@ -197,16 +199,14 @@ it('respuesta perdida bloquea edición y permite solo el mismo payload idempoten
     expect(writes[0]).toBe(writes[1]);
 });
 it('conflicto conserva captura, no sobrescribe y no reintenta automáticamente', async () => {
-    const fetchMock = vi
-        .fn()
-        .mockResolvedValue(
-            new Response(
-                JSON.stringify({
-                    error: { message: 'El menú cambió en otra pestaña' }
-                }),
-                { status: 409 }
-            )
-        );
+    const fetchMock = vi.fn().mockResolvedValue(
+        new Response(
+            JSON.stringify({
+                error: { message: 'El menú cambió en otra pestaña' }
+            }),
+            { status: 409 }
+        )
+    );
     vi.stubGlobal('fetch', fetchMock);
     render(
         <ApiMenuEditor
@@ -302,13 +302,11 @@ it('autorrelleno dev no guarda ni confirma y respeta filas y exclusiones existen
     expect(fetchMock).not.toHaveBeenCalled();
 });
 it('una respuesta de éxito incompleta se trata como guardado incierto, no como rechazo editable', async () => {
-    const fetchMock = vi
-            .fn()
-            .mockResolvedValue(
-                new Response(JSON.stringify({ id: 'respuesta-incompleta' }), {
-                    status: 200
-                })
-            ),
+    const fetchMock = vi.fn().mockResolvedValue(
+            new Response(JSON.stringify({ id: 'respuesta-incompleta' }), {
+                status: 200
+            })
+        ),
         onSaved = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     render(

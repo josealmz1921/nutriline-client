@@ -1,0 +1,23 @@
+@reference "../../index.css";
+.root {
+    @apply flex min-w-0 flex-col gap-3 rounded-xl border p-4;
+    border-color: var(--border);
+}
+.root legend {
+    @apply px-2 text-xs font-semibold;
+}
+.fields {
+    @apply grid min-w-0 gap-4 lg:grid-cols-3;
+}
+.fields > * {
+    @apply min-w-0;
+}
+.remove {
+    @apply inline-flex min-h-11 items-center justify-center self-start rounded-xl border px-4 py-2 text-sm;
+    border-color: var(--border);
+    color: #794c3b;
+}
+.remove:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}

@@ -7,14 +7,28 @@ import {
     within
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import Swal from 'sweetalert2';
 import DailyMenu from './DailyMenu';
-import { selectRecallOption } from '../DietaryRecall/recallTestHelpers';
 import { renderReportPdf } from '../ReportPdfPreview/renderReportPdf';
 
 vi.mock('../ReportPdfPreview/renderReportPdf', () => ({
     renderReportPdf: vi.fn()
 }));
 beforeEach(() => {
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => ({
+            matches: false,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn()
+        }))
+    );
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+        function (this: HTMLElement) {
+            return this.style.display === 'none' ? 0 : 100;
+        }
+    );
     vi.mocked(renderReportPdf).mockResolvedValue(
         new Blob(['%PDF-ficticio'], { type: 'application/pdf' })
     );
@@ -22,7 +36,9 @@ beforeEach(() => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 });
 afterEach(() => {
+    Swal.close();
     cleanup();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.mocked(renderReportPdf).mockReset();
 });
@@ -37,8 +53,296 @@ const openMenu = async (user: ReturnType<typeof userEvent.setup>) => {
     );
     await user.click(screen.getByText('Menú diario · Captura y PDF'));
 };
+const fillMenu = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(
+        screen.getByRole('button', { name: 'Rellenar campos vacíos' })
+    );
+    for (const button of screen.queryAllByRole('button', {
+        name: / · \d+ alimentos? o preparaci/
+    })) {
+        if (button.getAttribute('aria-expanded') === 'false')
+            await user.click(button);
+    }
+    for (const button of screen.queryAllByRole('button', {
+        name: /^Preparación ficticia del menú ·/
+    })) {
+        if (button.getAttribute('aria-expanded') === 'false')
+            await user.click(button);
+    }
+};
 
 describe('Captura y PDF del menú', () => {
+    it('resume tiempos y alimentos existentes y conserva la captura al contraerlos', async () => {
+        const user = userEvent.setup();
+        await openMenu(user);
+        await user.click(
+            screen.getByRole('button', { name: 'Rellenar campos vacíos' })
+        );
+        const meal = screen.getByRole('button', {
+            name: 'Desayuno · 1 alimento o preparación'
+        });
+        expect(meal.getAttribute('aria-expanded')).toBe('false');
+        await user.click(meal);
+        const preparation = screen.getByRole('button', {
+            name: /^Preparación ficticia del menú · Desayuno ·/
+        });
+        expect(preparation.getAttribute('aria-expanded')).toBe('false');
+        await user.click(preparation);
+        const row = within(
+            screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+        );
+        fireEvent.change(row.getByLabelText('Cantidad'), {
+            target: { value: '2,5' }
+        });
+        expect(preparation.textContent).toContain('2,5 porción de ejemplo');
+        await user.click(preparation);
+        expect(
+            row.queryByRole('combobox', { name: 'Alimento o preparación' })
+        ).toBeNull();
+        await user.click(meal);
+        await user.click(meal);
+        await user.click(preparation);
+        expect((row.getByLabelText('Cantidad') as HTMLInputElement).value).toBe(
+            '2,5'
+        );
+    });
+    it('abre los dos niveles cuando la validación detecta un alimento inválido oculto', async () => {
+        const user = userEvent.setup();
+        await openMenu(user);
+        await fillMenu(user);
+        const meal = screen.getByRole('button', {
+            name: 'Desayuno · 1 alimento o preparación'
+        });
+        const preparation = screen.getByRole('button', {
+            name: /^Preparación ficticia del menú · Desayuno ·/
+        });
+        const row = within(
+            screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+        );
+        fireEvent.change(row.getByLabelText('Cantidad'), {
+            target: { value: '0' }
+        });
+        await user.click(preparation);
+        await user.click(meal);
+        expect(meal.getAttribute('aria-expanded')).toBe('false');
+        await user.click(
+            screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
+        );
+        expect(meal.getAttribute('aria-expanded')).toBe('true');
+        expect(preparation.getAttribute('aria-expanded')).toBe('true');
+        expect(row.getByRole('alert').textContent).toContain(
+            'Ingresa una cantidad mayor que cero'
+        );
+        expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    it('agrega varios alimentos al mismo tiempo de comida sin sobrescribir los anteriores', async () => {
+        const user = userEvent.setup();
+        await openMenu(user);
+        await user.click(
+            screen.getByRole('button', { name: 'Agregar tiempo de comida' })
+        );
+        fireEvent.change(screen.getByLabelText('Nombre del tiempo de comida'), {
+            target: { value: 'Desayuno' }
+        });
+        const add = screen.getByRole('button', {
+            name: 'Agregar alimento o preparación · Desayuno'
+        });
+        await user.click(add);
+        const first = within(
+            screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+        );
+        fireEvent.change(first.getByLabelText('Alimento o preparación'), {
+            target: { value: 'Huevos' }
+        });
+        fireEvent.change(first.getByLabelText('Cantidad'), {
+            target: { value: '2' }
+        });
+        await user.click(add);
+        const second = within(
+            screen.getByRole('group', { name: 'Desayuno · Preparación 2' })
+        );
+        fireEvent.change(second.getByLabelText('Alimento o preparación'), {
+            target: { value: 'Tortillas' }
+        });
+        fireEvent.change(second.getByLabelText('Cantidad'), {
+            target: { value: '3' }
+        });
+        expect(
+            (first.getByLabelText('Alimento o preparación') as HTMLInputElement)
+                .value
+        ).toBe('Huevos');
+        expect(
+            (first.getByLabelText('Cantidad') as HTMLInputElement).value
+        ).toBe('2');
+        expect(
+            (
+                second.getByLabelText(
+                    'Alimento o preparación'
+                ) as HTMLInputElement
+            ).value
+        ).toBe('Tortillas');
+        expect(
+            (second.getByLabelText('Cantidad') as HTMLInputElement).value
+        ).toBe('3');
+    });
+    it('empieza sin tiempos predeterminados, permite nombres libres y exporta su contenido', async () => {
+        const user = userEvent.setup();
+        await openMenu(user);
+        expect(
+            screen.queryByLabelText('Nombre del tiempo de comida')
+        ).toBeNull();
+        fireEvent.change(screen.getByLabelText('Fecha del menú diario'), {
+            target: { value: '2026-11-24' }
+        });
+        await user.click(
+            screen.getByRole('button', { name: 'Agregar tiempo de comida' })
+        );
+        fireEvent.change(screen.getByLabelText('Nombre del tiempo de comida'), {
+            target: { value: 'Después de entrenar' }
+        });
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Agregar alimento o preparación · Después de entrenar'
+            })
+        );
+        fireEvent.change(screen.getByLabelText('Alimento o preparación'), {
+            target: { value: 'Yogur natural' }
+        });
+        fireEvent.change(screen.getByLabelText('Cantidad'), {
+            target: { value: '150' }
+        });
+        await user.click(screen.getByRole('combobox', { name: 'Unidad' }));
+        await user.click(screen.getByRole('option', { name: 'Gramo (g)' }));
+        expect(
+            (
+                screen.getByRole('switch', {
+                    name: 'Agregar indicaciones de preparación'
+                }) as HTMLInputElement
+            ).checked
+        ).toBe(false);
+        await user.click(
+            screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
+        );
+        const dialog = await screen.findByRole('dialog');
+        expect(dialog.textContent).toContain('Después de entrenar');
+        expect(dialog.textContent).toContain('150 g');
+        expect(dialog.textContent).not.toContain('Desayuno');
+    });
+    it('oculta opcionales desmarcados del PDF y recupera su borrador al activarlos', async () => {
+        const user = userEvent.setup();
+        await openMenu(user);
+        await fillMenu(user);
+        const row = () =>
+            within(
+                screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+            );
+        // Las indicaciones existentes se muestran activadas automáticamente.
+        const instructions = row().getByRole('switch', {
+            name: 'Agregar indicaciones de preparación'
+        });
+        expect((instructions as HTMLInputElement).checked).toBe(true);
+        fireEvent.change(
+            row().getByRole('textbox', { name: 'Preparación e indicaciones' }),
+            {
+                target: { value: 'Indicación exclusiva de prueba' }
+            }
+        );
+        await user.click(
+            row().getByRole('switch', { name: 'Agregar sustituciones' })
+        );
+        fireEvent.change(
+            row().getByRole('textbox', { name: 'Sustituciones indicadas' }),
+            {
+                target: { value: 'Sustitución exclusiva de prueba' }
+            }
+        );
+        await user.click(instructions);
+        await user.click(
+            row().getByRole('switch', { name: 'Agregar sustituciones' })
+        );
+        expect(
+            row().queryByRole('textbox', { name: 'Preparación e indicaciones' })
+        ).toBeNull();
+        expect(
+            row().queryByRole('textbox', { name: 'Sustituciones indicadas' })
+        ).toBeNull();
+        await user.click(
+            screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
+        );
+        const dialog = await screen.findByRole('dialog');
+        expect(dialog.textContent).not.toContain(
+            'Indicación exclusiva de prueba'
+        );
+        expect(dialog.textContent).not.toContain(
+            'Sustitución exclusiva de prueba'
+        );
+        await user.click(
+            within(dialog).getByRole('button', { name: 'Volver a editar menú' })
+        );
+        await user.click(
+            row().getByRole('switch', {
+                name: 'Agregar indicaciones de preparación'
+            })
+        );
+        await user.click(
+            row().getByRole('switch', { name: 'Agregar sustituciones' })
+        );
+        expect(
+            (
+                row().getByRole('textbox', {
+                    name: 'Preparación e indicaciones'
+                }) as HTMLTextAreaElement
+            ).value
+        ).toBe('Indicación exclusiva de prueba');
+        expect(
+            (
+                row().getByRole('textbox', {
+                    name: 'Sustituciones indicadas'
+                }) as HTMLTextAreaElement
+            ).value
+        ).toBe('Sustitución exclusiva de prueba');
+    });
+    it('selecciona unidades habituales, conserva unidades personalizadas y las exporta sin convertir', async () => {
+        const user = userEvent.setup();
+        await openMenu(user);
+        await fillMenu(user);
+        const row = () =>
+            within(
+                screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+            );
+        expect(
+            (
+                row().getByRole('textbox', {
+                    name: 'Especifica la unidad'
+                }) as HTMLInputElement
+            ).value
+        ).toBe('porción de ejemplo');
+        await user.click(row().getByRole('combobox', { name: 'Unidad' }));
+        await user.click(screen.getByRole('option', { name: 'Taza' }));
+        expect(
+            row().queryByRole('textbox', { name: 'Especifica la unidad' })
+        ).toBeNull();
+        await user.click(row().getByRole('combobox', { name: 'Unidad' }));
+        await user.click(screen.getByRole('option', { name: 'Otra…' }));
+        expect(
+            (
+                row().getByRole('textbox', {
+                    name: 'Especifica la unidad'
+                }) as HTMLInputElement
+            ).value
+        ).toBe('porción de ejemplo');
+        fireEvent.change(
+            row().getByRole('textbox', { name: 'Especifica la unidad' }),
+            {
+                target: { value: 'medida personalizada' }
+            }
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
+        );
+        const dialog = await screen.findByRole('dialog');
+        expect(dialog.textContent).toContain('1 medida personalizada');
+    });
     it('no abre un PDF vacío y presenta errores de los datos esenciales', async () => {
         const user = userEvent.setup();
         await openMenu(user);
@@ -54,21 +358,21 @@ describe('Captura y PDF del menú', () => {
     it('autollenado no confirma, duplica, sobrescribe ni ignora exclusiones', async () => {
         const user = userEvent.setup();
         await openMenu(user);
-        await selectRecallOption(
-            user,
-            'Incluir en menú · Cena',
-            'No incluido en este menú'
+        await fillMenu(user);
+        await user.click(
+            screen.getByRole('button', { name: 'Quitar cena del menú' })
+        );
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Quitar del menú'
+            })
         );
         fireEvent.change(
             screen.getByLabelText('Profesional · Nombre mostrado (opcional)'),
             { target: { value: 'Mi captura ficticia' } }
         );
-        await user.click(
-            screen.getByRole('button', { name: 'Rellenar campos vacíos' })
-        );
-        await user.click(
-            screen.getByRole('button', { name: 'Rellenar campos vacíos' })
-        );
+        await fillMenu(user);
+        await fillMenu(user);
         expect(
             (
                 screen.getByLabelText(
@@ -77,8 +381,8 @@ describe('Captura y PDF del menú', () => {
             ).value
         ).toBe('Mi captura ficticia');
         expect(
-            screen.getAllByRole('textbox', {
-                name: /Preparación o alimento del menú/
+            screen.getAllByRole('combobox', {
+                name: 'Alimento o preparación'
             })
         ).toHaveLength(4);
         expect(screen.queryByRole('dialog')).toBeNull();
@@ -102,18 +406,21 @@ describe('Captura y PDF del menú', () => {
     it('conserva borradores al excluir tiempos y al cerrar el PDF, y refleja cambios al reabrir', async () => {
         const user = userEvent.setup();
         await openMenu(user);
-        await user.click(
-            screen.getByRole('button', { name: 'Rellenar campos vacíos' })
-        );
-        const nameLabel =
-            'Preparación o alimento del menú · Desayuno · Preparación 1';
-        fireEvent.change(screen.getByLabelText(nameLabel), {
+        await fillMenu(user);
+        const breakfast = () =>
+            within(
+                screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+            );
+        fireEvent.change(breakfast().getByLabelText('Alimento o preparación'), {
             target: { value: 'Menú editado ficticio' }
         });
-        await selectRecallOption(
-            user,
-            'Incluir en menú · Desayuno',
-            'No incluido en este menú'
+        await user.click(
+            screen.getByRole('button', { name: 'Quitar desayuno del menú' })
+        );
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Quitar del menú'
+            })
         );
         await user.click(
             screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
@@ -125,13 +432,15 @@ describe('Captura y PDF del menú', () => {
             within(dialog).getByRole('button', { name: 'Volver a editar menú' })
         );
         expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:menu-ficticio');
-        await selectRecallOption(
-            user,
-            'Incluir en menú · Desayuno',
-            'Incluir en el menú'
+        await user.click(
+            screen.getByRole('button', { name: 'Agregar desayuno al menú' })
         );
         expect(
-            (screen.getByLabelText(nameLabel) as HTMLInputElement).value
+            (
+                breakfast().getByLabelText(
+                    'Alimento o preparación'
+                ) as HTMLInputElement
+            ).value
         ).toBe('Menú editado ficticio');
         await user.click(
             screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
@@ -143,19 +452,18 @@ describe('Captura y PDF del menú', () => {
     it('agrega preparaciones y solo elimina después de confirmación', async () => {
         const user = userEvent.setup();
         await openMenu(user);
-        await selectRecallOption(
-            user,
-            'Incluir en menú · Desayuno',
-            'Incluir en el menú'
-        );
         await user.click(
-            screen.getByRole('button', { name: 'Agregar al menú · Desayuno' })
+            screen.getByRole('button', { name: 'Agregar tiempo de comida' })
         );
-        expect(
-            screen.getByLabelText(
-                'Cantidad del menú · Desayuno · Preparación 1'
-            )
-        ).toBeTruthy();
+        fireEvent.change(screen.getByLabelText('Nombre del tiempo de comida'), {
+            target: { value: 'Desayuno' }
+        });
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Agregar alimento o preparación · Desayuno'
+            })
+        );
+        expect(screen.getByLabelText('Cantidad')).toBeTruthy();
         await user.click(
             screen.getByRole('button', {
                 name: 'Quitar del menú · Desayuno · Preparación 1'
@@ -163,14 +471,10 @@ describe('Captura y PDF del menú', () => {
         );
         await user.click(
             screen.getByRole('button', {
-                name: 'Conservar preparación del menú'
+                name: 'Cancelar'
             })
         );
-        expect(
-            screen.getByLabelText(
-                'Cantidad del menú · Desayuno · Preparación 1'
-            )
-        ).toBeTruthy();
+        expect(screen.getByLabelText('Cantidad')).toBeTruthy();
         await user.click(
             screen.getByRole('button', {
                 name: 'Quitar del menú · Desayuno · Preparación 1'
@@ -178,23 +482,20 @@ describe('Captura y PDF del menú', () => {
         );
         await user.click(
             screen.getByRole('button', {
-                name: 'Confirmar eliminación del menú'
+                name: 'Eliminar preparación'
             })
         );
-        expect(
-            screen.queryByLabelText(
-                'Cantidad del menú · Desayuno · Preparación 1'
-            )
-        ).toBeNull();
+        expect(screen.queryByLabelText('Cantidad')).toBeNull();
     });
     it('bloquea filas incompletas y deja de validar un borrador excluido sin borrarlo', async () => {
         const user = userEvent.setup();
         await openMenu(user);
-        await user.click(
-            screen.getByRole('button', { name: 'Rellenar campos vacíos' })
-        );
-        const label = 'Cantidad del menú · Desayuno · Preparación 1';
-        fireEvent.change(screen.getByLabelText(label), {
+        await fillMenu(user);
+        const quantity = () =>
+            within(
+                screen.getByRole('group', { name: 'Desayuno · Preparación 1' })
+            ).getByLabelText('Cantidad');
+        fireEvent.change(quantity(), {
             target: { value: '0' }
         });
         await user.click(
@@ -206,10 +507,13 @@ describe('Captura y PDF del menú', () => {
                 'Ingresa una cantidad mayor que cero, con punto o coma decimal.'
             )
         ).toBeTruthy();
-        await selectRecallOption(
-            user,
-            'Incluir en menú · Desayuno',
-            'No incluido en este menú'
+        await user.click(
+            screen.getByRole('button', { name: 'Quitar desayuno del menú' })
+        );
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Quitar del menú'
+            })
         );
         await user.click(
             screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
@@ -218,14 +522,10 @@ describe('Captura y PDF del menú', () => {
         await user.click(
             within(dialog).getByRole('button', { name: 'Volver a editar menú' })
         );
-        await selectRecallOption(
-            user,
-            'Incluir en menú · Desayuno',
-            'Incluir en el menú'
+        await user.click(
+            screen.getByRole('button', { name: 'Agregar desayuno al menú' })
         );
-        expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(
-            '0'
-        );
+        expect((quantity() as HTMLInputElement).value).toBe('0');
         await user.click(
             screen.getByRole('button', { name: 'Revisar PDF del menú diario' })
         );

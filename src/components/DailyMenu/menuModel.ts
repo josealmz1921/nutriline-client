@@ -17,8 +17,17 @@ export interface MenuPreparation {
     unit: string;
     instructions: string;
     substitutions: string;
+    ingredients?: MenuIngredient[];
+}
+export interface MenuIngredient {
+    catalogId: string;
+    catalogVersion: string;
+    name: string;
+    quantity: string;
+    unit: string;
 }
 export interface MenuMeal {
+    label?: string;
     status: string;
     time: string;
     preparations: MenuPreparation[];
@@ -28,7 +37,19 @@ export interface MenuData {
     professional: string;
     recommendations: string;
     nextReview: string;
-    meals: Record<MenuMealId, MenuMeal>;
+    meals: Record<string, MenuMeal>;
+}
+export function menuMealLabel(id: string, meal: MenuMeal) {
+    return typeof meal.label === 'string'
+        ? meal.label
+        : (menuMeals.find((entry) => entry.id === id)?.label ?? '');
+}
+export function menuEntries(data: MenuData) {
+    return Object.entries(data.meals).map(([id, meal]) => ({
+        ...meal,
+        id,
+        label: menuMealLabel(id, meal)
+    }));
 }
 export const emptyMenuPreparation = (): MenuPreparation => ({
     name: '',
@@ -43,12 +64,7 @@ export function emptyMenu(): MenuData {
         professional: '',
         recommendations: '',
         nextReview: '',
-        meals: Object.fromEntries(
-            menuMeals.map((meal) => [
-                meal.id,
-                { status: '', time: '', preparations: [] } as MenuMeal
-            ])
-        ) as MenuData['meals']
+        meals: {}
     };
 }
 export function reviewMenu(raw: unknown): MenuData {
@@ -60,26 +76,52 @@ export function reviewMenu(raw: unknown): MenuData {
         recommendations: cleanRecallText(source.recommendations),
         nextReview: cleanRecallText(source.nextReview),
         meals: Object.fromEntries(
-            menuMeals.map(({ id }) => {
-                const meal = asRecord(meals[id]);
+            Object.entries(meals).map(([id, rawMeal]) => {
+                const meal = asRecord(rawMeal);
                 const included = meal.status === 'included';
                 return [
                     id,
                     {
-                        status: cleanRecallText(meal.status),
+                        label: menuMealLabel(id, meal as unknown as MenuMeal),
+                        status: cleanRecallText(meal.status) || 'notIncluded',
                         time: included ? cleanRecallText(meal.time) : '',
                         preparations:
                             included && Array.isArray(meal.preparations)
                                 ? meal.preparations.map((item) => {
                                       const row = asRecord(item);
-                                      return Object.fromEntries(
+                                      const preparation = Object.fromEntries(
                                           Object.keys(
                                               emptyMenuPreparation()
                                           ).map((key) => [
                                               key,
-                                              cleanRecallText(row[key])
+                                              (key === 'instructions' ||
+                                                  key === 'substitutions') &&
+                                              row[`${key}Enabled`] === false
+                                                  ? ''
+                                                  : cleanRecallText(row[key])
                                           ])
                                       ) as unknown as MenuPreparation;
+                                      if (Array.isArray(row.ingredients))
+                                          preparation.ingredients =
+                                              row.ingredients.map((item) => {
+                                                  const ingredient =
+                                                      asRecord(item);
+                                                  return Object.fromEntries(
+                                                      [
+                                                          'catalogId',
+                                                          'catalogVersion',
+                                                          'name',
+                                                          'quantity',
+                                                          'unit'
+                                                      ].map((key) => [
+                                                          key,
+                                                          cleanRecallText(
+                                                              ingredient[key]
+                                                          )
+                                                      ])
+                                                  ) as unknown as MenuIngredient;
+                                              });
+                                      return preparation;
                                   })
                                 : []
                     }
@@ -124,17 +166,28 @@ export function validateMenu(values: Record<string, unknown>) {
     }
     const meals = asRecord(menu.meals);
     const mealErrors: Record<string, unknown> = {};
-    const anyIncluded = menuMeals.some(
-        ({ id }) => asRecord(meals[id]).status === 'included'
+    const ids = Object.keys(meals);
+    if (!ids.length || ids.length > 20)
+        errors.mealList = 'Agrega entre 1 y 20 tiempos de comida.';
+    const anyIncluded = Object.values(meals).some(
+        (meal) => asRecord(meal).status === 'included'
     );
-    for (const { id } of menuMeals) {
+    if (ids.length && !anyIncluded)
+        errors.mealList =
+            'Incluye al menos un tiempo con preparaciones en el menú.';
+    for (const id of ids) {
         const meal = asRecord(meals[id]);
         const error: Record<string, unknown> = {};
-        if (!['included', 'notIncluded'].includes(String(meal.status)))
+        if (
+            !/^[a-zA-Z0-9_-]{1,64}$/.test(id) ||
+            ['__proto__', 'constructor', 'prototype'].includes(id)
+        )
+            error.label = 'Identificador de tiempo inválido.';
+        const label = menuMealLabel(id, meal as unknown as MenuMeal);
+        if (!label.trim() || label.length > 100)
+            error.label = 'Escribe un nombre de hasta 100 caracteres.';
+        if (!['', 'included', 'notIncluded'].includes(String(meal.status)))
             error.status = 'Indica si este tiempo se incluye en el menú.';
-        else if (!anyIncluded && id === 'breakfast')
-            error.status =
-                'Incluye al menos un tiempo con preparaciones en el menú.';
         if (meal.status === 'included') {
             const time = cleanRecallText(meal.time);
             if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
@@ -147,13 +200,66 @@ export function validateMenu(values: Record<string, unknown>) {
                     'Agrega al menos una preparación o indica que el tiempo no se incluye.';
             const rowErrors = rows.map((item) => {
                 const row = asRecord(item);
-                const entry: Record<string, string> = {};
+                const entry: Record<string, unknown> = {};
+                if (row.ingredients !== undefined) {
+                    if (
+                        !Array.isArray(row.ingredients) ||
+                        row.ingredients.length > 50
+                    )
+                        entry.ingredients =
+                            'Usa hasta 50 ingredientes por preparación.';
+                    else {
+                        const ingredientErrors = row.ingredients.map((raw) => {
+                            const ingredient = asRecord(raw);
+                            const issue: Record<string, string> = {};
+                            if (
+                                !/^\d+$/.test(
+                                    cleanRecallText(ingredient.catalogId)
+                                ) ||
+                                ingredient.catalogVersion !==
+                                    'legacy-foods-2176-v1'
+                            )
+                                issue.name =
+                                    'Referencia de ingrediente no reconocida.';
+                            for (const [key, max] of [
+                                ['name', 150],
+                                ['unit', 40]
+                            ] as const) {
+                                if (
+                                    !cleanRecallText(ingredient[key]) ||
+                                    lengthError(ingredient[key], max)
+                                )
+                                    issue[key] =
+                                        `Completa este dato (máximo ${max} caracteres).`;
+                            }
+                            if (
+                                cleanRecallText(ingredient.quantity).length >
+                                    12 ||
+                                positiveDecimal(ingredient.quantity) === null
+                            )
+                                issue.quantity =
+                                    'Ingresa una cantidad mayor que cero, con punto o coma decimal.';
+                            return issue;
+                        });
+                        if (
+                            ingredientErrors.some(
+                                (issue) => Object.keys(issue).length
+                            )
+                        )
+                            entry.ingredients = ingredientErrors;
+                    }
+                }
                 for (const [key, limit] of [
                     ['name', 150],
                     ['unit', 40],
                     ['instructions', 1000],
                     ['substitutions', 1000]
                 ] as const) {
+                    if (
+                        (key === 'instructions' || key === 'substitutions') &&
+                        row[`${key}Enabled`] === false
+                    )
+                        continue;
                     const error = lengthError(row[key], limit);
                     if (error) entry[key] = error;
                     else if (
@@ -208,7 +314,7 @@ export function buildMenuReport(
                     'Menú capturado manualmente, independiente del recordatorio de consumo (R24). Cantidades por preparación o alimento tal como fueron indicadas, sin equivalencias ni nutrientes inferidos. Las sustituciones solo aplican donde se hayan escrito explícitamente.'
                 ]
             },
-            ...menuMeals.map(({ id, label }) => {
+            ...menuEntries(data).map(({ id, label }) => {
                 const meal = data.meals[id];
                 return {
                     title: `${label}${meal.time ? ` · ${meal.time}` : ''}`,
@@ -220,7 +326,7 @@ export function buildMenuReport(
                               ],
                     rows: meal.preparations.map((row) => ({
                         label: row.name,
-                        value: `${row.quantity} ${row.unit}${row.instructions ? `\nPreparación / indicaciones: ${row.instructions}` : ''}${row.substitutions ? `\nSustituciones indicadas: ${row.substitutions}` : '\nSin sustituciones indicadas.'}`
+                        value: `${row.quantity} ${row.unit}${row.ingredients?.length ? `\nIngredientes:\n${row.ingredients.map((ingredient) => `${ingredient.name}: ${ingredient.quantity} ${ingredient.unit}`).join('\n')}` : ''}${row.instructions ? `\nPreparación / indicaciones: ${row.instructions}` : ''}${row.substitutions ? `\nSustituciones indicadas: ${row.substitutions}` : '\nSin sustituciones indicadas.'}`
                     }))
                 };
             }),

@@ -1,0 +1,38 @@
+@reference "../../index.css";
+.root {
+    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium;
+    color: var(--text);
+}
+.input {
+    @apply sr-only;
+}
+.track {
+    @apply flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors;
+    background: var(--surface);
+    border-color: var(--control-border);
+}
+.thumb {
+    @apply size-4 rounded-full transition-transform;
+    background: var(--text-secondary);
+}
+.input:checked + .track {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+.input:checked + .track .thumb {
+    @apply translate-x-5;
+    background: white;
+}
+.input:focus-visible + .track {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+}
+.input:disabled ~ span {
+    @apply cursor-not-allowed opacity-50;
+}
+@media (prefers-reduced-motion: reduce) {
+    .track,
+    .thumb {
+        transition: none;
+    }
+}

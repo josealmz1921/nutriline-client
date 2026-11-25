@@ -3,9 +3,9 @@ import type { ApiPatient } from '../../api/clinical';
 import type { SavedMenu } from '../../api/menus';
 import Input from '../Input';
 import Textarea from '../Textarea';
-import MenuMeal from '../MenuMeal';
+import MenuTimes from '../MenuTimes';
 import DevFormTools from '../DevFormTools';
-import { menuMeals, validateMenu } from '../DailyMenu/menuModel';
+import { validateMenu } from '../DailyMenu/menuModel';
 import { useApiMenuEditor } from './useApiMenuEditor';
 import styles from './ApiMenuEditor.module.css';
 
@@ -75,13 +75,7 @@ export default function ApiMenuEditor({
                         label="Profesional · Nombre mostrado (opcional, no acredita identidad)"
                         maxLength={100}
                     />
-                    {menuMeals.map((meal) => (
-                        <MenuMeal
-                            key={meal.id}
-                            {...meal}
-                            arrayFieldApiRef={state.arrayRefs[meal.id]}
-                        />
-                    ))}
+                    <MenuTimes />
                     <Textarea
                         identifier="menu.recommendations"
                         label="Recomendaciones del menú (opcional)"
@@ -92,7 +86,12 @@ export default function ApiMenuEditor({
                         label="Próxima revisión del menú (opcional, no agenda cita)"
                         type="date"
                     />
-                    <button type="submit">Revisar antes de guardar</button>
+                    <button
+                        className={styles.action}
+                        type="submit"
+                    >
+                        Revisar antes de guardar
+                    </button>
                 </fieldset>
             </Form>
             {state.review && (
@@ -107,6 +106,7 @@ export default function ApiMenuEditor({
                         convertirse en indicaciones.
                     </p>
                     <button
+                        className={styles.action}
                         type="button"
                         disabled={
                             Boolean(patient.archivedAt) ||
@@ -118,6 +118,7 @@ export default function ApiMenuEditor({
                         Volver a editar
                     </button>
                     <button
+                        className={styles.action}
                         type="button"
                         disabled={
                             state.pending ||
@@ -137,6 +138,7 @@ export default function ApiMenuEditor({
             )}
             {state.message && <p role="alert">{state.message}</p>}
             <button
+                className={styles.action}
                 type="button"
                 disabled={state.pending || state.mode === 'uncertain'}
                 onClick={state.close}

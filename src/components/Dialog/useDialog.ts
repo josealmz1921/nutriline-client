@@ -3,12 +3,17 @@ import { useClickOutside } from '@/src/hooks/useClickOutside';
 import type { UseDialogProps } from './types';
 import Swal from 'sweetalert2';
 
+const isTopmost = (element: HTMLElement | null) =>
+    Array.from(
+        document.querySelectorAll('[role="dialog"][aria-modal="true"]')
+    ).at(-1) === element;
+
 export function useDialog({ isOpen, onClose }: UseDialogProps) {
     const modalRef = useRef<HTMLDivElement>(null);
     useClickOutside({
         ref: modalRef,
         callback: () => {
-            if (!Swal.isVisible()) onClose();
+            if (!Swal.isVisible() && isTopmost(modalRef.current)) onClose();
         },
         enabled: isOpen
     });
@@ -22,7 +27,7 @@ export function useDialog({ isOpen, onClose }: UseDialogProps) {
         document.body.style.overflow = 'hidden';
         modalRef.current?.focus();
         const handleKey = (event: KeyboardEvent) => {
-            if (Swal.isVisible()) return;
+            if (Swal.isVisible() || !isTopmost(modalRef.current)) return;
             if (event.key === 'Escape') {
                 event.preventDefault();
                 onClose();

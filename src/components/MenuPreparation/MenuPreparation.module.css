@@ -4,8 +4,21 @@
     border-color: var(--border);
 }
 .root legend {
-    @apply px-2 text-xs font-semibold;
-    color: var(--text-secondary);
+    @apply sr-only;
+}
+.disclosure {
+    @apply overflow-visible rounded-xl;
+}
+.heading {
+    @apply flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold;
+    color: var(--text);
+    background: var(--surface);
+}
+.panel {
+    @apply flex flex-col gap-4 overflow-visible pt-4;
+}
+.panel[hidden] {
+    display: none;
 }
 .fields {
     @apply grid min-w-0 gap-4 lg:grid-cols-3;
@@ -13,10 +26,14 @@
 .fields > * {
     @apply min-w-0;
 }
-.root button {
+.action {
     @apply mr-3 mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-xs;
     border-color: var(--border);
     color: #794c3b;
+}
+.switches {
+    @apply flex flex-wrap gap-x-6 gap-y-2 border-t pt-3;
+    border-color: var(--border);
 }
 .root p {
     @apply mb-3 text-xs leading-6;

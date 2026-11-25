@@ -7,6 +7,7 @@ export type CallbackFunction = (
 
 export type InputProps = {
     identifier: string;
+    id?: string;
     label?: string;
     placeholder?: string;
     required?: boolean | string;

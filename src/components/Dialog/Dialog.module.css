@@ -30,6 +30,15 @@
     outline: 2px solid var(--text-muted);
     outline-offset: 3px;
 }
+.closeBar {
+    @apply sticky top-0 z-10 flex justify-end px-4 py-3;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+.stickyCloseButton {
+    composes: closeButton;
+    position: static;
+}
 .icon {
     width: 20px;
     height: 20px;
@@ -41,6 +50,33 @@
 }
 .wide {
     width: min(100%, 1100px);
+}
+.drawerRoot {
+    @apply items-stretch justify-end p-0;
+}
+.drawerContent {
+    width: min(90vw, 380px);
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 1rem 0 0 1rem;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: slideIn 220ms ease-out;
+}
+.drawerContent .closeBar {
+    padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .drawerContent {
+        animation: none;
+    }
 }
 .alertContainer {
     z-index: 2000;

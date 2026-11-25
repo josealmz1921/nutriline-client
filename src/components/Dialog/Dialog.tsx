@@ -10,7 +10,10 @@ const Dialog = (props: DialogProps) => {
         isOpen,
         onClose,
         ariaLabel = 'Diálogo',
-        wide = false
+        wide = false,
+        stickyClose = false,
+        variant = 'modal',
+        closeLabel = 'Cerrar formulario'
     } = props;
     const classes = styles;
     const { modalRef } = useDialog(props);
@@ -19,7 +22,13 @@ const Dialog = (props: DialogProps) => {
 
     return (
         <Portal>
-            <div className={classes.root}>
+            <div
+                className={
+                    variant === 'drawer'
+                        ? `${classes.root} ${classes.drawerRoot}`
+                        : classes.root
+                }
+            >
                 <div
                     role="dialog"
                     aria-modal="true"
@@ -27,19 +36,34 @@ const Dialog = (props: DialogProps) => {
                     tabIndex={-1}
                     ref={modalRef}
                     className={
-                        wide
-                            ? `${classes.content} ${classes.wide}`
-                            : classes.content
+                        variant === 'drawer'
+                            ? `${classes.content} ${classes.drawerContent}`
+                            : wide
+                              ? `${classes.content} ${classes.wide}`
+                              : classes.content
                     }
                 >
-                    <button
-                        type="button"
-                        aria-label="Cerrar formulario"
-                        onClick={onClose}
-                        className={classes.closeButton}
-                    >
-                        <XMarkIcon className={classes.icon} />
-                    </button>
+                    {stickyClose ? (
+                        <div className={classes.closeBar}>
+                            <button
+                                type="button"
+                                aria-label={closeLabel}
+                                onClick={onClose}
+                                className={classes.stickyCloseButton}
+                            >
+                                <XMarkIcon className={classes.icon} />
+                            </button>
+                        </div>
+                    ) : (
+                        <button
+                            type="button"
+                            aria-label={closeLabel}
+                            onClick={onClose}
+                            className={classes.closeButton}
+                        >
+                            <XMarkIcon className={classes.icon} />
+                        </button>
+                    )}
                     {children}
                 </div>
             </div>

@@ -1,0 +1,8 @@
+@reference "../../index.css";
+.root {
+    @apply flex min-w-0 flex-col gap-4 rounded-xl border p-4;
+    border-color: var(--border);
+}
+.root h5 {
+    @apply text-sm font-semibold;
+}

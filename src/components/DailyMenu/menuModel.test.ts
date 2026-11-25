@@ -10,6 +10,14 @@ import { menuTestFixture } from './menuTestFixtures';
 
 const patient = { name: 'Paciente ficticio', birthDate: '1994-08-14' };
 describe('Menú diario independiente', () => {
+    it('normaliza tiempos sin agregar como excluidos y exige al menos uno incluido', () => {
+        const data = emptyMenu();
+        data.date = '2026-11-13';
+        expect(validateMenu({ menu: data })).toHaveProperty('menu.mealList');
+        data.meals.breakfast = menuTestFixture().meals.breakfast;
+        expect(validateMenu({ menu: data })).toEqual({});
+        expect(reviewMenu(data).meals.dinner).toBeUndefined();
+    });
     it('comienza vacío y requiere fecha, decisiones explícitas y al menos un tiempo', () => {
         const data = emptyMenu();
         expect(
@@ -21,9 +29,7 @@ describe('Menú diario independiente', () => {
         data.date = '2026-11-13';
         for (const meal of Object.values(data.meals))
             meal.status = 'notIncluded';
-        expect(validateMenu({ menu: data })).toHaveProperty(
-            'menu.meals.breakfast.status'
-        );
+        expect(validateMenu({ menu: data })).toHaveProperty('menu.mealList');
     });
     it('valida cantidades, unidad, preparación y horario solo de los tiempos incluidos', () => {
         const data = menuTestFixture();

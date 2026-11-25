@@ -1,6 +1,6 @@
-import { createRef, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ArrayFieldApi, FormApi, FormState } from 'informed';
+import type { FormApi, FormState } from 'informed';
 import type { ApiPatient } from '../../api/clinical';
 import {
     captureMenu,
@@ -13,13 +13,10 @@ import {
 import { useSessionStore } from '../../auth/sessionStore';
 import { refreshSession } from '../../auth/sessionClient';
 import { ApiError, errorMessage } from '../../api/errors';
-import {
-    emptyMenu,
-    menuMeals,
-    type MenuMealId,
-    type MenuData
-} from '../DailyMenu/menuModel';
+import { emptyMenu, type MenuData } from '../DailyMenu/menuModel';
 import { confirmDiscard } from '../Dialog/confirmDiscard';
+import { fillMenuExample } from '../DailyMenu/fillMenuExample';
+import { menuEntries } from '../DailyMenu/menuModel';
 
 export function useApiMenuEditor(
     patient: ApiPatient,
@@ -34,15 +31,19 @@ export function useApiMenuEditor(
         saved: saved ? structuredClone(saved) : undefined
     }));
     const [initialValues] = useState(() => ({
-        menu: initial.saved?.menu ?? emptyMenu()
+        menu: initial.saved
+            ? {
+                  ...initial.saved.menu,
+                  meals: Object.fromEntries(
+                      menuEntries(initial.saved.menu).map(({ id, ...meal }) => [
+                          id,
+                          meal
+                      ])
+                  )
+              }
+            : emptyMenu()
     }));
     const formApiRef = useRef<FormApi | null>(null);
-    const [arrayRefs] = useState(
-        () =>
-            Object.fromEntries(
-                menuMeals.map((meal) => [meal.id, createRef<ArrayFieldApi>()])
-            ) as Record<MenuMealId, { current: ArrayFieldApi | null }>
-    );
     const [review, setReview] = useState<MenuData | null>(null);
     const [message, setMessage] = useState('');
     const [mode, setMode] = useState<'idle' | 'uncertain' | 'blocked'>('idle');
@@ -134,7 +135,7 @@ export function useApiMenuEditor(
         )
             return;
         payload.current ??= {
-            schemaVersion: 1,
+            schemaVersion: 3,
             clientRequestId: crypto.randomUUID(),
             patientUpdatedAt: initial.patient.updatedAt,
             menu: review,
@@ -183,31 +184,11 @@ export function useApiMenuEditor(
             mode !== 'idle'
         )
             return 0;
-        const api = formApiRef.current;
-        let count = 0;
-        for (const { id, label } of menuMeals) {
-            const rows = api?.getValue(`menu.meals.${id}.preparations`);
-            if (
-                api?.getValue(`menu.meals.${id}.status`) === 'included' &&
-                (rows == null || (Array.isArray(rows) && rows.length === 0)) &&
-                arrayRefs[id].current
-            ) {
-                arrayRefs[id].current.addWithInitialValue({
-                    name: `Preparación ficticia del menú · ${label}`,
-                    quantity: '1',
-                    unit: 'porción de ejemplo',
-                    instructions: 'Ejemplo de interfaz, no indicación clínica.',
-                    substitutions: ''
-                });
-                count++;
-            }
-        }
-        return count;
+        return fillMenuExample(formApiRef.current);
     };
     return {
         initialValues,
         formApiRef,
-        arrayRefs,
         fillDevRows,
         review,
         message,

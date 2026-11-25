@@ -4,9 +4,9 @@ import Input from '../Input';
 import Textarea from '../Textarea';
 import Dialog from '../Dialog';
 import ReportPdfPreview from '../ReportPdfPreview';
-import MenuMeal from '../MenuMeal';
+import MenuTimes from '../MenuTimes';
 import DevFormTools from '../DevFormTools';
-import { menuMeals, validateMenu } from './menuModel';
+import { validateMenu } from './menuModel';
 import { useDailyMenu } from './useDailyMenu';
 import styles from './DailyMenu.module.css';
 
@@ -18,7 +18,6 @@ export default function DailyMenu({
     const {
         formApiRef,
         initialValues,
-        arrayRefs,
         fillDevRows,
         open,
         handleToggle,
@@ -51,8 +50,8 @@ export default function DailyMenu({
                             clínica.
                         </p>
                         <p>
-                            Incluye al menos un tiempo y declara los demás como
-                            no incluidos. Solo fecha, preparación/alimento,
+                            Agrega los tiempos de comida que necesites y escribe
+                            sus nombres. Solo fecha, preparación/alimento,
                             cantidad y unidad son esenciales para los tiempos
                             incluidos. Horarios, profesional, indicaciones y
                             seguimiento son opcionales.
@@ -90,13 +89,7 @@ export default function DailyMenu({
                                 maxLength={100}
                             />
                         </div>
-                        {menuMeals.map((meal) => (
-                            <MenuMeal
-                                key={meal.id}
-                                {...meal}
-                                arrayFieldApiRef={arrayRefs[meal.id]}
-                            />
-                        ))}
+                        <MenuTimes />
                         <Textarea
                             identifier="menu.recommendations"
                             label="Recomendaciones del menú (opcional)"

@@ -13,12 +13,12 @@
 .root fieldset {
     @apply min-w-0 space-y-5;
 }
-.root button {
+.action {
     @apply my-3 mr-3 min-h-11 rounded-lg border px-4 py-2 text-xs font-semibold;
     border-color: var(--control-border);
     color: var(--text);
     background: var(--brand-soft);
 }
-.root button:disabled {
+.action:disabled {
     @apply cursor-not-allowed opacity-50;
 }
