@@ -1,9 +1,10 @@
-import { useCallback, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useMatch } from 'react-router-dom';
 
 export function useWorkspaceLayout() {
     const isHome = Boolean(useMatch('/dashboard/inicio'));
     const isAgenda = Boolean(useMatch('/dashboard/agenda'));
+    const isSupport = Boolean(useMatch('/dashboard/soporte'));
     const isConsultations = Boolean(useMatch('/dashboard/consultas/*'));
     const isConsultationRecord = Boolean(
         useMatch('/dashboard/consultas/:consultationId')
@@ -28,6 +29,15 @@ export function useWorkspaceLayout() {
               : null;
     const [menuOpen, setMenuOpen] = useState(false);
     const closeMenu = useCallback(() => setMenuOpen(false), []);
+    useEffect(() => {
+        if (!window.matchMedia) return;
+        const desktop = window.matchMedia('(min-width: 1025px)');
+        const resized = () => {
+            if (desktop.matches) closeMenu();
+        };
+        desktop.addEventListener('change', resized);
+        return () => desktop.removeEventListener('change', resized);
+    }, [closeMenu]);
     const skipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
         // Enfocar el contenido sin modificar la URL ni crear una entrada de historial.
         event.preventDefault();
@@ -41,6 +51,7 @@ export function useWorkspaceLayout() {
         sectionLabel,
         isHome,
         isAgenda,
+        isSupport,
         isConsultations,
         isConsultationRecord
     };

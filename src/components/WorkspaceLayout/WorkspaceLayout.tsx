@@ -1,7 +1,8 @@
 import { Link, Outlet } from 'react-router-dom';
-import { LuChevronRight, LuMenu, LuSprout } from 'react-icons/lu';
+import { LuChevronRight, LuSprout } from 'react-icons/lu';
 import Dialog from '../Dialog';
 import WorkspaceNavigation from '../WorkspaceNavigation';
+import MobileNavigation from '../MobileNavigation';
 import { useWorkspaceLayout } from './useWorkspaceLayout';
 import styles from './WorkspaceLayout.module.css';
 import { isApiMode } from '../../api/config';
@@ -15,6 +16,7 @@ export default function WorkspaceLayout() {
         sectionLabel,
         isHome,
         isAgenda,
+        isSupport,
         isConsultations,
         isConsultationRecord
     } = useWorkspaceLayout();
@@ -32,16 +34,6 @@ export default function WorkspaceLayout() {
             </aside>
             <div className={styles.workspace}>
                 <header className={styles.header}>
-                    <button
-                        type="button"
-                        onClick={openMenu}
-                        className={styles.menuButton}
-                        aria-label="Abrir menú"
-                        aria-expanded={menuOpen}
-                        aria-haspopup="dialog"
-                    >
-                        <LuMenu aria-hidden="true" />
-                    </button>
                     <div className={styles.breadcrumb}>
                         <LuSprout aria-hidden="true" />
                         <span>Espacio clínico</span>
@@ -60,13 +52,15 @@ export default function WorkspaceLayout() {
                             </>
                         ) : (
                             <strong>
-                                {isHome
-                                    ? 'Inicio'
-                                    : isAgenda
-                                      ? 'Agenda'
-                                      : isConsultations
-                                        ? 'Consultas'
-                                        : 'Pacientes'}
+                                {isSupport
+                                    ? 'Soporte'
+                                    : isHome
+                                      ? 'Inicio'
+                                      : isAgenda
+                                        ? 'Agenda'
+                                        : isConsultations
+                                          ? 'Consultas'
+                                          : 'Pacientes'}
                             </strong>
                         )}
                     </div>
@@ -87,11 +81,18 @@ export default function WorkspaceLayout() {
                     nutri.io · Gestión nutricional con propósito
                 </footer>
             </div>
+            <MobileNavigation
+                menuOpen={menuOpen}
+                onOpenMenu={openMenu}
+            />
             {menuOpen && (
                 <Dialog
                     isOpen
                     onClose={closeMenu}
                     ariaLabel="Menú de navegación"
+                    variant="drawer"
+                    stickyClose
+                    closeLabel="Cerrar menú"
                 >
                     <WorkspaceNavigation onNavigate={closeMenu} />
                 </Dialog>

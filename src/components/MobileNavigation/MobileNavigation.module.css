@@ -1,0 +1,48 @@
+@reference "../../index.css";
+.root {
+    @apply fixed inset-x-0 bottom-0 z-40 hidden grid-cols-5 items-center border-t px-2 pt-2;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: 0 -4px 24px var(--shadow-color);
+}
+.item,
+.home {
+    @apply flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[10px] font-semibold;
+    color: var(--text-secondary);
+}
+.item svg {
+    @apply size-5 shrink-0;
+}
+.item[aria-current='page'],
+.item[aria-expanded='true'] {
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+.home {
+    @apply mx-auto w-full;
+}
+.logo {
+    @apply grid size-12 place-items-center rounded-2xl;
+    color: white;
+    background: var(--brand);
+}
+.logo svg {
+    @apply size-7;
+}
+.home[aria-current='page'] .logo {
+    outline: 3px solid var(--control-border);
+    outline-offset: 3px;
+}
+.item:focus-visible,
+.home:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -2px;
+}
+@media (max-width: 1024px) {
+    .root {
+        display: grid;
+    }
+}

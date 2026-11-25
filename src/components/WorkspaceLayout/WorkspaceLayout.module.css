@@ -41,13 +41,6 @@
     @apply px-6 py-6 text-center text-xs;
     color: var(--text-secondary);
 }
-.menuButton {
-    @apply hidden size-11 items-center justify-center rounded-lg;
-    color: var(--brand);
-}
-.menuButton svg {
-    @apply size-6;
-}
 .skipLink {
     @apply fixed -top-20 left-4 z-[200] rounded-lg bg-white p-3 text-sm focus:top-4;
     color: var(--brand);
@@ -72,9 +65,7 @@
     }
     .workspace {
         @apply ml-0;
-    }
-    .menuButton {
-        @apply flex shrink-0;
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
     }
     .header {
         @apply min-h-16 gap-2 px-4;
