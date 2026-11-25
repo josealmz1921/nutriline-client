@@ -1,0 +1,78 @@
+@reference "../../index.css";
+.root {
+    @apply mx-auto min-h-svh max-w-7xl p-4 sm:p-8;
+    color: var(--text);
+}
+.header {
+    @apply flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.root h1 {
+    @apply mt-2 text-2xl font-semibold;
+}
+.root h2 {
+    @apply my-5 text-xl font-semibold;
+}
+.root h3 {
+    @apply text-base font-semibold;
+}
+.root p {
+    @apply my-3 text-sm leading-7 break-words;
+}
+.notice {
+    @apply rounded-xl p-4;
+    background: var(--brand-soft);
+}
+.navigation {
+    @apply my-5 grid grid-cols-2 gap-2 sm:grid-cols-4;
+}
+.navigation a,
+.navigation button,
+.actions button,
+.actions a,
+.scope button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-semibold;
+    border-color: var(--control-border);
+    color: var(--brand);
+    background: var(--surface);
+}
+.navigation a[aria-current='page'],
+.navigation button[aria-pressed='true'] {
+    color: white;
+    background: var(--brand);
+}
+.actions {
+    @apply flex flex-wrap gap-3;
+}
+.metrics {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+}
+.metrics > div,
+.cards > li {
+    @apply min-w-0 rounded-xl border p-5;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.metrics dt {
+    @apply text-sm;
+    color: var(--text-secondary);
+}
+.metrics dd {
+    @apply mt-3 text-3xl font-semibold;
+}
+.cards {
+    @apply my-5 grid gap-4 md:grid-cols-2;
+}
+.filters {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
+}
+.scope {
+    @apply my-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4;
+    border-color: var(--border);
+}
+.root button:focus-visible,
+.root a:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}

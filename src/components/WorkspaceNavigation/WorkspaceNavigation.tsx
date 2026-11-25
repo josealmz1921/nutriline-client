@@ -4,7 +4,8 @@ import {
     LuHouse,
     LuLogOut,
     LuSprout,
-    LuUsers
+    LuUsers,
+    LuLifeBuoy
 } from 'react-icons/lu';
 import styles from './WorkspaceNavigation.module.css';
 import { Link, NavLink } from 'react-router-dom';
@@ -72,6 +73,15 @@ export default function WorkspaceNavigation({ onNavigate }: Props) {
                 </NavLink>
             </nav>
             <div className={styles.profile}>
+                {apiMode && (
+                    <Link
+                        to="/dashboard/soporte"
+                        onClick={onNavigate}
+                        className={styles.exit}
+                    >
+                        <LuLifeBuoy aria-hidden="true" /> Soporte
+                    </Link>
+                )}
                 <div className={styles.identity}>
                     <span
                         className={styles.avatar}

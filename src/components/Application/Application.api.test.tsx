@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import Application from './Application';
@@ -73,19 +73,53 @@ it('no concede acceso clínico al administrador', async () => {
         await screen.findByRole('heading', { name: 'Sin acceso clínico' })
     ).toBeTruthy();
 });
+it('no concede acceso administrativo al nutriólogo ni consulta datos administrativos', async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    route('/admin');
+    expect(await screen.findByText('Sin acceso administrativo')).toBeTruthy();
+    expect(fetcher).not.toHaveBeenCalled();
+});
+it('abre administración para ADMIN sin solicitar expedientes clínicos', async () => {
+    acceptSession({
+        ...grant,
+        user: { ...grant.user, role: 'ADMIN', nutritionistProfile: null }
+    });
+    const fetcher = vi.fn(async (url: string) => {
+        expect(url).toContain('/api/v1/admin/');
+        return new Response(
+            JSON.stringify({
+                nutritionists: 0,
+                users: 0,
+                blockedUsers: 0,
+                activeTickets: 0
+            })
+        );
+    });
+    vi.stubGlobal('fetch', fetcher);
+    route('/admin');
+    expect(
+        await screen.findByText('Control de cuentas y soporte')
+    ).toBeTruthy();
+    expect(await screen.findByText('Cuentas bloqueadas')).toBeTruthy();
+    expect(fetcher.mock.calls.length).toBeGreaterThan(0);
+    expect(
+        fetcher.mock.calls.every(([url]) =>
+            String(url).includes('/api/v1/admin/')
+        )
+    ).toBe(true);
+});
 it('conecta agenda sin mostrar datos de demostración ante errores API', async () => {
     vi.stubGlobal(
         'fetch',
-        vi
-            .fn()
-            .mockResolvedValue(
-                new Response(
-                    JSON.stringify({
-                        error: { message: 'Agenda no disponible' }
-                    }),
-                    { status: 403 }
-                )
+        vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    error: { message: 'Agenda no disponible' }
+                }),
+                { status: 403 }
             )
+        )
     );
     route('/dashboard/agenda');
     expect(await screen.findByRole('heading', { name: 'Agenda' })).toBeTruthy();
@@ -147,12 +181,23 @@ it('muestra pacientes del servidor, conserva ausencias y abre historial', async 
     expect(
         await screen.findByRole('heading', { name: 'Paciente API ficticio' })
     ).toBeTruthy();
+    await userEvent.selectOptions(
+        screen.getByLabelText('Sección del expediente'),
+        'consultations'
+    );
     expect(
         await screen.findByText('No hay consultas registradas en esta página.')
     ).toBeTruthy();
-    expect(screen.getAllByText('Sin especificar')).toHaveLength(2);
-    expect(screen.getAllByText('No registrado')).toHaveLength(2);
-    expect(screen.getByText('No registrada')).toBeTruthy();
+    await userEvent.selectOptions(
+        screen.getByLabelText('Sección del expediente'),
+        'personal'
+    );
+    const personal = within(
+        screen.getByRole('tabpanel', { name: 'Datos del paciente' })
+    );
+    expect(personal.getAllByText('Sin especificar')).toHaveLength(2);
+    expect(personal.getAllByText('No registrado')).toHaveLength(2);
+    expect(personal.getByText('No registrada')).toBeTruthy();
     expect(
         fetchMock.mock.calls.every(([url]) =>
             String(url).includes('localhost:3001/api/v1/patients')
@@ -162,19 +207,17 @@ it('muestra pacientes del servidor, conserva ausencias y abre historial', async 
 it('expone errores reales sin mostrar fixtures', async () => {
     vi.stubGlobal(
         'fetch',
-        vi
-            .fn()
-            .mockResolvedValue(
-                new Response(
-                    JSON.stringify({
-                        error: {
-                            message: 'Error ficticio de prueba',
-                            requestId: 'req-test'
-                        }
-                    }),
-                    { status: 403 }
-                )
+        vi.fn().mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    error: {
+                        message: 'Error ficticio de prueba',
+                        requestId: 'req-test'
+                    }
+                }),
+                { status: 403 }
             )
+        )
     );
     route('/dashboard/pacientes');
     expect(

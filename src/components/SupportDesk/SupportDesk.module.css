@@ -1,0 +1,53 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0;
+    color: var(--text);
+}
+.root h1 {
+    @apply mb-4 text-2xl font-semibold;
+}
+.root p {
+    @apply my-4 text-sm leading-7;
+}
+.root > form {
+    @apply my-5 max-w-sm;
+}
+.action {
+    @apply my-3 min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold;
+    background: var(--brand);
+    color: white;
+    border-color: var(--brand);
+}
+.action:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.list {
+    @apply my-4 grid gap-3;
+}
+.list button {
+    @apply flex min-h-16 w-full min-w-0 flex-col gap-2 rounded-xl border p-4 text-left text-sm break-words;
+    background: var(--surface);
+    border-color: var(--border);
+}
+.list span {
+    @apply text-xs;
+    color: var(--text-secondary);
+}
+.form {
+    @apply p-5 sm:p-7;
+    color: var(--text);
+}
+.form h2 {
+    @apply mb-5 text-xl font-semibold;
+}
+.form fieldset {
+    @apply flex min-w-0 flex-col gap-4;
+}
+.form p {
+    @apply my-3 text-sm leading-6;
+}
+.root button:focus-visible,
+.form button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}

@@ -8,8 +8,10 @@ import { apiRequest } from '../../api/client';
 import { ApiError, errorMessage } from '../../api/errors';
 import { queryClient } from '../../api/queryClient';
 import { endPasswordSession } from '../../auth/sessionClient';
+import { useSessionStore } from '../../auth/sessionStore';
 export type PasswordMode = 'forgot' | 'reset' | 'change';
 export function usePasswordSecurity(mode: PasswordMode) {
+    const isAdmin = useSessionStore((state) => state.user?.role === 'ADMIN');
     const apiMode = isApiMode(),
         navigate = useNavigate();
     const formApiRef = useRef<FormApi | null>(null),
@@ -177,6 +179,10 @@ export function usePasswordSecurity(mode: PasswordMode) {
         mutation.mutate();
     };
     return {
+        workspaceHref: isAdmin ? '/admin' : '/dashboard/pacientes',
+        workspaceLabel: isAdmin
+            ? 'Volver a administración'
+            : 'Volver al espacio clínico',
         formApiRef,
         message,
         done,

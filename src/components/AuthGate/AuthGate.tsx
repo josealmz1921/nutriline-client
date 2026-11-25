@@ -6,14 +6,25 @@ import { useAuthGate } from './useAuthGate';
 
 export default function AuthGate({
     children,
-    clinical = true
+    clinical = true,
+    admin = false
 }: {
     children: ReactNode;
     clinical?: boolean;
+    admin?: boolean;
 }) {
     const { session, apiMode } = useAuthGate();
     const location = useLocation();
-    if (!apiMode) return children;
+    if (!apiMode)
+        return admin ? (
+            <ApiNotice
+                error
+                title="Administración no disponible en demostración"
+                message="Inicia sesión con una cuenta administradora en modo API."
+            />
+        ) : (
+            children
+        );
     if (
         session.phase === 'idle' ||
         (session.phase === 'restoring' && !session.user)
@@ -34,6 +45,14 @@ export default function AuthGate({
                     from: location.pathname + location.search,
                     sessionNotice: session.error
                 }}
+            />
+        );
+    if (admin && session.user?.role !== 'ADMIN')
+        return (
+            <ApiNotice
+                error
+                title="Sin acceso administrativo"
+                message="Solo una cuenta administradora puede acceder a esta sección."
             />
         );
     if (

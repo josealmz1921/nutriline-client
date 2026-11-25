@@ -1,0 +1,17 @@
+@reference "../../index.css";
+.account {
+    @apply my-5 min-w-0 rounded-xl border p-5 break-words;
+    border-color: var(--border);
+}
+.account fieldset {
+    @apply mt-5 flex min-w-0 flex-col gap-4;
+}
+.account button {
+    @apply min-h-11 rounded-xl border px-4 py-2 font-semibold;
+    color: var(--brand);
+    border-color: var(--control-border);
+}
+.account a {
+    @apply inline-flex min-h-11 items-center underline;
+    color: var(--brand);
+}

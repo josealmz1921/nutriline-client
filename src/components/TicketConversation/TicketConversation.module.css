@@ -1,0 +1,58 @@
+@reference "../../index.css";
+.root {
+    @apply min-w-0 p-5 sm:p-7;
+    color: var(--text);
+}
+.root h2 {
+    @apply mb-4 text-xl font-semibold break-words;
+}
+.root h3 {
+    @apply mt-5 mb-3 text-base font-semibold;
+}
+.root p {
+    @apply my-3 text-sm leading-7 whitespace-pre-wrap break-words;
+}
+.root fieldset {
+    @apply flex min-w-0 flex-col gap-4;
+}
+.messages {
+    @apply my-4 grid gap-3;
+}
+.messages li {
+    @apply rounded-xl border p-4;
+    border-color: var(--border);
+}
+.messages strong {
+    @apply text-sm;
+}
+.messages time {
+    @apply mt-1 block text-xs;
+    color: var(--text-secondary);
+}
+.action,
+.secondary {
+    @apply mr-3 my-3 min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold;
+    border-color: var(--control-border);
+}
+.action {
+    background: var(--brand);
+    color: white;
+}
+.secondary {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+.root button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.root button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+.root summary {
+    @apply mt-5 min-h-11 cursor-pointer py-3 text-sm font-semibold;
+}
+.root pre {
+    @apply max-w-full overflow-x-auto rounded-xl p-3 text-xs whitespace-pre-wrap break-all;
+    background: var(--brand-soft);
+}

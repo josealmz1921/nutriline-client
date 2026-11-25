@@ -25,6 +25,13 @@ import ApiConsultationRegistration from '../ApiConsultationRegistration';
 import ApiAgenda from '../ApiAgenda';
 import PasswordSecurity from '../PasswordSecurity';
 import ApiWorkspaceHome from '../ApiWorkspaceHome';
+import AdminWorkspace from '../AdminWorkspace';
+import AdminOverview from '../AdminOverview';
+import AdminUsers from '../AdminUsers';
+import AdminUserDetail from '../AdminUserDetail';
+import AdminAudit from '../AdminAudit';
+import SupportDesk from '../SupportDesk';
+import ApiNotice from '../ApiNotice';
 
 export default function Application() {
     const api = isApiMode();
@@ -81,6 +88,19 @@ export default function Application() {
                         </AuthGate>
                     }
                 >
+                    <Route
+                        path="soporte"
+                        element={
+                            api ? (
+                                <SupportDesk />
+                            ) : (
+                                <ApiNotice
+                                    title="Soporte disponible en modo API"
+                                    message="Los tickets requieren una cuenta autenticada; no se crean reportes de demostración."
+                                />
+                            )
+                        }
+                    />
                     <Route
                         index
                         element={
@@ -141,6 +161,38 @@ export default function Application() {
                                 <ConsultationRegistration />
                             )
                         }
+                    />
+                </Route>
+                <Route
+                    path="/admin"
+                    element={
+                        <AuthGate
+                            clinical={false}
+                            admin
+                        >
+                            <AdminWorkspace />
+                        </AuthGate>
+                    }
+                >
+                    <Route
+                        index
+                        element={<AdminOverview />}
+                    />
+                    <Route
+                        path="usuarios"
+                        element={<AdminUsers />}
+                    />
+                    <Route
+                        path="usuarios/:id"
+                        element={<AdminUserDetail />}
+                    />
+                    <Route
+                        path="soporte"
+                        element={<SupportDesk admin />}
+                    />
+                    <Route
+                        path="bitacora"
+                        element={<AdminAudit />}
                     />
                 </Route>
                 <Route

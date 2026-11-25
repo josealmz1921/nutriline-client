@@ -1,0 +1,13 @@
+@reference "../../index.css";
+.cards {
+    @apply my-5 grid gap-4 md:grid-cols-2;
+}
+.cards li {
+    @apply min-w-0 rounded-xl border p-5 break-words;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.cards a {
+    @apply inline-flex min-h-11 items-center underline;
+    color: var(--brand);
+}

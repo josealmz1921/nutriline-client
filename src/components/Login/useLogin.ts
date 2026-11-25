@@ -34,6 +34,10 @@ export function useLogin() {
                 await loginSession(captured.email, captured.password);
             },
             onSuccess: () => {
+                if (useSessionStore.getState().user?.role === 'ADMIN') {
+                    navigate('/admin', { replace: true });
+                    return;
+                }
                 const from: unknown = location.state?.from;
                 navigate(
                     typeof from === 'string' &&

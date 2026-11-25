@@ -4,6 +4,27 @@ Frontend con React + TypeScript + Vite. Incluye autenticación, lectura clínica
 alta/edición de pacientes y guardado de consultas con evaluación completa conectados a la API.
 No se usa Next.js ni Firebase.
 
+## Soporte y administración
+
+- `/dashboard/soporte`, accesible en el menú de la cuenta: tickets de errores,
+  dudas y pagos. Máximo 3 activos por nutriólogo, comprobado por el backend.
+  Puede seguir respondiendo o cerrar uno para liberar espacio.
+- `/admin`, solo para ADMIN: resumen de usuarios y tickets, sin pagos ni
+  suscripciones. React Router DOM separa `/admin/usuarios`,
+  `/admin/usuarios/:id`, `/admin/soporte` y `/admin/bitacora`.
+- Desde el detalle de usuario se puede bloquear/desbloquear con motivo y
+  confirmación. Bloquear revoca sesiones y enlaces de recuperación pendientes;
+  desbloquear exige iniciar sesión de nuevo. No se borran datos y las cuentas
+  administradoras están protegidas contra bloqueo.
+- La bitácora permite filtrar por usuario afectado, acción y fechas UTC. Incluye
+  bloqueos/desbloqueos e historial de soporte con enlaces a los tickets.
+- Adyen/Mercado Pago **todavía no están integrados**. No hay cobros simulados,
+  escritura manual de pagos ni cambios de acceso por suscripción.
+- Requiere desplegar el backend y aplicar la migración aditiva
+  `20261125090000_support_and_billing` y
+  `20261125100000_admin_account_events`; consultar `nutriline-server/SUPPORT.md`.
+  No se aplican migraciones automáticamente desde el cliente.
+
 ## Conexión a la API
 
 El modo predeterminado es **API**, incluso sin `.env.local`. Copiar `.env.example`
@@ -92,7 +113,9 @@ VITE_API_URL=http://localhost:3001/api/v1
 - Aplicar además `20261113090000_complete_assessment` y regenerar Prisma en el
   backend. Es aditiva: no reescribe consultas existentes. Límite técnico: 80 KB de
   evaluación y 95 KB del envío; nunca se truncan capturas para cumplirlo.
-- Almacenamiento de archivos PDF sigue pendiente; fotografía fuera de alcance por ahora. Los PDF locales
+- Los archivos PDF no se almacenan: el backend conserva los datos y el frontend
+  genera el documento con React PDF cuando se necesita visualizarlo o descargarlo.
+  La fotografía queda fuera de alcance por ahora. Los PDF locales
   de captura son borradores, no comprobantes del guardado. Salir de la pantalla
   descarta el borrador en memoria; no existe recuperación tras recargar.
 - `FullPageLoader` usa un Lottie local original de un plato saludable, cargado
@@ -147,9 +170,10 @@ Docker disponible pasaron las 37 pruebas de integración en `nutriline_test`.
 Se verificó persistencia del motor, independencia de valores manipulados del
 cliente y relectura/reintento sin recálculo, incluso tras cambiar el nacimiento.
 La base de desarrollo y sus credenciales no se modificaron.
-El almacenamiento de archivos PDF y la comprobación end-to-end con backend real
-de este bloque siguen pendientes. El PDF desde la consulta persistida ya está
-disponible, como se describe a continuación.
+La comprobación end-to-end con backend real de este bloque sigue pendiente.
+El PDF desde la consulta persistida ya está disponible: se genera en el frontend
+con React PDF a partir de los datos guardados, sin almacenar el archivo en el
+servidor, como se describe a continuación.
 
 ## Archivar pacientes · API
 

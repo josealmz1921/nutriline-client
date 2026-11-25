@@ -135,9 +135,7 @@ export default function PasswordSecurity({ mode }: { mode: PasswordMode }) {
                         </Link>
                     )}
                     {mode === 'change' && !s.pending && (
-                        <Link to="/dashboard/pacientes">
-                            Volver al espacio clínico
-                        </Link>
+                        <Link to={s.workspaceHref}>{s.workspaceLabel}</Link>
                     )}
                 </nav>
             </section>
