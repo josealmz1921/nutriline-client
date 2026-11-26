@@ -28,9 +28,12 @@ beforeEach(() => {
         }
     );
 });
-afterEach(() => {
+afterEach(async () => {
     Swal.close();
     cleanup();
+    // SweetAlert restores focus 100 ms after closing. Keep jsdom alive until
+    // its callback finishes instead of letting it run after this file's teardown.
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 110));
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
 });
