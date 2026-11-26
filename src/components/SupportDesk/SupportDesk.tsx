@@ -14,6 +14,13 @@ import Pagination from '../Pagination';
 import TicketConversation from '../TicketConversation';
 import { useSupportDesk, validateTicket } from './useSupportDesk';
 import styles from './SupportDesk.module.css';
+import { Link } from 'react-router-dom';
+import {
+    LuLifeBuoy,
+    LuPlus,
+    LuArrowUpRight,
+    LuMessageSquare
+} from 'react-icons/lu';
 
 export default function SupportDesk({
     admin = false,
@@ -30,12 +37,26 @@ export default function SupportDesk({
             className={styles.root}
             aria-label={admin ? 'Gestión de soporte' : 'Mis tickets de soporte'}
         >
-            <h1>{admin ? 'Gestión de soporte' : 'Soporte'}</h1>
-            <p>
-                Reporta errores, dudas o problemas de pago. No incluyas
-                contraseñas, datos de tarjeta ni información clínica de
-                pacientes.
-            </p>
+            <header className={styles.heading}>
+                <div>
+                    <p className={styles.eyebrow}>
+                        {admin ? 'ACOMPAÑAMIENTO' : 'ESTAMOS PARA AYUDARTE'}
+                    </p>
+                    {admin && nutritionistId ? (
+                        <h2>Gestión de soporte</h2>
+                    ) : (
+                        <h1>{admin ? 'Gestión de soporte' : 'Soporte'}</h1>
+                    )}
+                    <p>
+                        {admin
+                            ? 'Escucha, responde y da seguimiento a las solicitudes de tu comunidad.'
+                            : 'Reporta errores, dudas o problemas de pago. No incluyas contraseñas, datos de tarjeta ni información clínica de pacientes.'}
+                    </p>
+                </div>
+                <span className={styles.headingIcon}>
+                    <LuLifeBuoy aria-hidden="true" />
+                </span>
+            </header>
             {!admin && (
                 <p role="status">
                     {state.list.data
@@ -46,11 +67,19 @@ export default function SupportDesk({
                 </p>
             )}
             {admin && !nutritionistId && (
-                <p>
-                    Selecciona un nutriólogo en el directorio para crear un
-                    ticket en su nombre. El administrador puede superar el
-                    límite de 3.
-                </p>
+                <aside className={styles.hint}>
+                    <LuLifeBuoy aria-hidden="true" />
+                    <div>
+                        <p>
+                            Para crear un ticket en nombre de un nutriólogo,
+                            abre su cuenta. Como administrador puedes superar el
+                            límite de 3 tickets activos.
+                        </p>
+                        <Link to="/admin/usuarios">
+                            Ir a usuarios <LuArrowUpRight aria-hidden="true" />
+                        </Link>
+                    </div>
+                </aside>
             )}
             {paymentId && (
                 <p>El nuevo ticket quedará asociado al pago: {paymentId}.</p>
@@ -61,6 +90,7 @@ export default function SupportDesk({
                 onClick={state.openCreate}
                 disabled={!state.canCreate}
             >
+                <LuPlus aria-hidden="true" />
                 Nuevo ticket
             </button>
             {!admin &&
@@ -98,7 +128,14 @@ export default function SupportDesk({
             ) : (
                 <>
                     {!state.list.data.data.length && (
-                        <p>No hay tickets con este filtro.</p>
+                        <div className={styles.empty}>
+                            <LuMessageSquare aria-hidden="true" />
+                            <p>No hay tickets con este filtro.</p>
+                            <span>
+                                Las solicitudes y su seguimiento aparecerán
+                                aquí.
+                            </span>
+                        </div>
                     )}
                     <ul className={styles.list}>
                         {state.list.data.data.map((ticket) => (
@@ -111,11 +148,19 @@ export default function SupportDesk({
                                     aria-haspopup="dialog"
                                 >
                                     <strong>{ticket.subject}</strong>
-                                    <span>
-                                        {statusLabel(ticket.status)} ·{' '}
-                                        {ticketCategories.find(
-                                            (c) => c.value === ticket.category
-                                        )?.label ?? ticket.category}
+                                    <span className={styles.ticketMeta}>
+                                        <span
+                                            className={styles.status}
+                                            data-status={ticket.status}
+                                        >
+                                            {statusLabel(ticket.status)}
+                                        </span>
+                                        <span>
+                                            {ticketCategories.find(
+                                                (c) =>
+                                                    c.value === ticket.category
+                                            )?.label ?? ticket.category}
+                                        </span>
                                     </span>
                                     {admin && (
                                         <span>

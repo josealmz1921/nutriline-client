@@ -6,22 +6,48 @@ import Pagination from '../Pagination';
 import { errorMessage } from '../../api/errors';
 import { useAdminUsers } from './useAdminUsers';
 import styles from './AdminUsers.module.css';
+import {
+    LuUsers,
+    LuSearch,
+    LuArrowUpRight,
+    LuShieldCheck,
+    LuUserRound
+} from 'react-icons/lu';
 export default function AdminUsers() {
     const { query, page, search, searchUsers, setPage } = useAdminUsers();
     return (
-        <section>
-            <h2>Usuarios</h2>
+        <section className={styles.root}>
+            <header className={styles.heading}>
+                <div>
+                    <p className={styles.eyebrow}>COMUNIDAD</p>
+                    <h1>Usuarios</h1>
+                    <p>
+                        Encuentra una cuenta, revisa su actividad y administra
+                        su acceso.
+                    </p>
+                </div>
+                <span className={styles.headingIcon}>
+                    <LuUsers aria-hidden="true" />
+                </span>
+            </header>
             <Form
                 key={search}
                 initialValues={{ search }}
                 onSubmit={searchUsers}
+                className={styles.search}
             >
                 <Input
                     identifier="search"
                     label="Buscar usuario por nombre o correo"
                     maxLength={150}
                 />
-                <button type="submit">Buscar</button>
+                <button
+                    type="submit"
+                    className={styles.searchButton}
+                >
+                    <LuSearch aria-hidden="true" />
+                    Buscar
+                </button>
             </Form>
             {query.isPending ? (
                 <p role="status">Cargando usuarios…</p>
@@ -37,28 +63,58 @@ export default function AdminUsers() {
             ) : (
                 <>
                     {!query.data.data.length && (
-                        <p>No hay usuarios con esta búsqueda.</p>
+                        <div className={styles.empty}>
+                            <LuSearch aria-hidden="true" />
+                            <p>No hay usuarios con esta búsqueda.</p>
+                            <span>
+                                Prueba con otro nombre o correo electrónico.
+                            </span>
+                        </div>
+                    )}
+                    {query.data.data.length > 0 && (
+                        <p className={styles.resultCount}>
+                            {query.data.meta.total} usuarios encontrados
+                        </p>
                     )}
                     <ul className={styles.cards}>
                         {query.data.data.map((user) => (
                             <li key={user.id}>
+                                <div className={styles.cardHeader}>
+                                    <span className={styles.avatar}>
+                                        {user.role === 'ADMIN' ? (
+                                            <LuShieldCheck aria-hidden="true" />
+                                        ) : (
+                                            <LuUserRound aria-hidden="true" />
+                                        )}
+                                    </span>
+                                    <span
+                                        className={
+                                            user.status === 'ACTIVE'
+                                                ? styles.active
+                                                : styles.blocked
+                                        }
+                                    >
+                                        {user.status === 'ACTIVE'
+                                            ? 'Cuenta activa'
+                                            : 'Cuenta bloqueada'}
+                                    </span>
+                                </div>
                                 <h3>
                                     {user.nutritionistProfile?.displayName ??
                                         user.email}
                                 </h3>
-                                <p>
-                                    {user.email} ·{' '}
+                                <p className={styles.email}>{user.email}</p>
+                                <p className={styles.role}>
                                     {user.role === 'ADMIN'
                                         ? 'Administrador'
                                         : 'Nutriólogo'}
                                 </p>
-                                <p>
-                                    {user.status === 'ACTIVE'
-                                        ? 'Cuenta activa'
-                                        : 'Cuenta bloqueada'}
-                                </p>
-                                <Link to={`/admin/usuarios/${user.id}`}>
-                                    Ver cuenta de {user.email}
+                                <Link
+                                    to={`/admin/usuarios/${user.id}`}
+                                    aria-label={`Ver cuenta de ${user.email}`}
+                                >
+                                    Ver cuenta{' '}
+                                    <LuArrowUpRight aria-hidden="true" />
                                 </Link>
                             </li>
                         ))}

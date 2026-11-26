@@ -8,17 +8,21 @@ import ApiNotice from '../ApiNotice';
 import Pagination from '../Pagination';
 import { useAdminAudit } from './useAdminAudit';
 import styles from './AdminAudit.module.css';
+import { LuHistory, LuFilter, LuArrowUpRight } from 'react-icons/lu';
 export default function AdminAudit() {
     const { query, page, filters, invalid, filterKey, filter, setPage } =
         useAdminAudit();
     return (
-        <section>
-            <h2>Bitácora administrativa</h2>
-            <p>
-                Bloqueos, desbloqueos y seguimiento de soporte. Fechas del
-                filtro en UTC; no incluye datos clínicos ni el texto de los
-                mensajes.
-            </p>
+        <section className={styles.root}>
+            <header className={styles.heading}>
+                <p className={styles.eyebrow}>TRAZABILIDAD</p>
+                <h1>Bitácora administrativa</h1>
+                <p>
+                    Bloqueos, desbloqueos y seguimiento de soporte. Fechas del
+                    filtro en UTC; no incluye datos clínicos ni el texto de los
+                    mensajes.
+                </p>
+            </header>
             <Form
                 key={filterKey}
                 initialValues={filters}
@@ -48,7 +52,10 @@ export default function AdminAudit() {
                     type="date"
                     label="Bitácora hasta"
                 />
-                <button type="submit">Filtrar bitácora</button>
+                <button type="submit" className={styles.filterButton}>
+                    <LuFilter aria-hidden="true" />
+                    Filtrar bitácora
+                </button>
             </Form>
             {invalid ? (
                 <p role="alert">
@@ -68,42 +75,58 @@ export default function AdminAudit() {
             ) : (
                 <>
                     {!query.data.data.length && (
-                        <p>No hay eventos con estos filtros.</p>
+                        <div className={styles.empty}>
+                            <LuHistory aria-hidden="true" />
+                            <p>No hay eventos con estos filtros.</p>
+                            <span>
+                                Ajusta los filtros para explorar el historial de
+                                la plataforma.
+                            </span>
+                        </div>
                     )}
                     <ol className={styles.events}>
                         {query.data.data.map((event) => (
                             <li key={event.id}>
-                                <h3>
-                                    {auditActions.find(
-                                        (a) => a.value === event.action
-                                    )?.label ?? event.action}
-                                </h3>
-                                <time dateTime={event.createdAt}>
-                                    {new Date(event.createdAt).toLocaleString(
-                                        'es-MX'
-                                    )}
-                                </time>
-                                <p>Realizado por: {event.actorEmail}</p>
-                                <p>
-                                    Usuario afectado:{' '}
-                                    <Link
-                                        to={`/admin/usuarios/${event.userId}`}
-                                    >
-                                        {event.userEmail}
-                                    </Link>
-                                </p>
-                                {event.reason && (
-                                    <p className={styles.reason}>
-                                        Motivo: {event.reason}
+                                <span className={styles.eventIcon}>
+                                    <LuHistory aria-hidden="true" />
+                                </span>
+                                <div className={styles.eventContent}>
+                                    <div className={styles.eventHeading}>
+                                        <h3>
+                                            {auditActions.find(
+                                                (a) => a.value === event.action
+                                            )?.label ?? event.action}
+                                        </h3>
+                                        <time dateTime={event.createdAt}>
+                                            {new Date(
+                                                event.createdAt
+                                            ).toLocaleString('es-MX')}
+                                        </time>
+                                    </div>
+                                    <p>Realizado por: {event.actorEmail}</p>
+                                    <p>
+                                        Usuario afectado:{' '}
+                                        <Link
+                                            to={`/admin/usuarios/${event.userId}`}
+                                        >
+                                            {event.userEmail}
+                                        </Link>
                                     </p>
-                                )}
-                                {event.ticketId && (
-                                    <Link
-                                        to={`/admin/soporte?ticketId=${event.ticketId}`}
-                                    >
-                                        Ver ticket y seguimiento
-                                    </Link>
-                                )}
+                                    {event.reason && (
+                                        <p className={styles.reason}>
+                                            Motivo: {event.reason}
+                                        </p>
+                                    )}
+                                    {event.ticketId && (
+                                        <Link
+                                            className={styles.ticketLink}
+                                            to={`/admin/soporte?ticketId=${event.ticketId}`}
+                                        >
+                                            Ver ticket y seguimiento{' '}
+                                            <LuArrowUpRight aria-hidden="true" />
+                                        </Link>
+                                    )}
+                                </div>
                             </li>
                         ))}
                     </ol>

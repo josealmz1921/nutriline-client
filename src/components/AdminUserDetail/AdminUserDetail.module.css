@@ -1,17 +1,112 @@
 @reference "../../index.css";
+.root {
+    @apply flex min-w-0 flex-col gap-5;
+}
+.back {
+    @apply inline-flex min-h-11 w-fit items-center gap-2 text-xs font-semibold;
+    color: var(--brand);
+}
+.back svg {
+    @apply size-4;
+}
+.heading {
+    @apply flex flex-col gap-2;
+}
+.heading > p:first-child {
+    @apply text-xs font-bold tracking-[0.16em];
+    color: var(--brand);
+}
+.heading > p:last-child {
+    color: var(--text-secondary);
+}
 .account {
-    @apply my-5 min-w-0 rounded-xl border p-5 break-words;
+    @apply min-w-0 overflow-hidden rounded-2xl border p-5 break-words sm:p-6;
     border-color: var(--border);
+    background: var(--surface);
+}
+.identity {
+    @apply flex flex-wrap items-center gap-4;
+}
+.identity > div {
+    @apply min-w-0 flex-1;
+}
+.identity p {
+    @apply mt-1 break-all;
+    color: var(--text-secondary);
+}
+.avatar {
+    @apply grid size-12 shrink-0 place-items-center rounded-2xl;
+    color: var(--brand);
+    background: var(--brand-soft);
+}
+.avatar svg {
+    @apply size-6;
+}
+.active,
+.blocked {
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold;
+}
+.active {
+    color: var(--brand);
+    background: var(--brand-tint);
+    border-color: #b8d8cc;
+}
+.blocked {
+    color: #9a3412;
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+.auditLink {
+    @apply my-5 inline-flex min-h-11 items-center gap-2 text-xs font-semibold;
+    color: var(--brand);
+}
+.auditLink svg {
+    @apply size-4;
+}
+.security {
+    @apply rounded-xl border p-5;
+    border-color: var(--border);
+    background: var(--canvas);
+}
+.security h2 {
+    @apply mb-2 flex items-center gap-2;
+    font-size: 1rem;
+}
+.security h2 svg {
+    @apply size-5 shrink-0;
+    color: var(--text-secondary);
+}
+.security > p {
+    color: var(--text-secondary);
 }
 .account fieldset {
-    @apply mt-5 flex min-w-0 flex-col gap-4;
+    @apply mt-5 flex min-w-0 flex-col items-start gap-4;
 }
-.account button {
-    @apply min-h-11 rounded-xl border px-4 py-2 font-semibold;
-    color: var(--brand);
-    border-color: var(--control-border);
+.account fieldset > div {
+    @apply w-full;
 }
-.account a {
-    @apply inline-flex min-h-11 items-center underline;
-    color: var(--brand);
+.blockButton,
+.unblockButton {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl border px-5 py-3 text-sm font-semibold;
+}
+.blockButton {
+    color: #9f2525;
+    background: #fff1f2;
+    border-color: #f0b4b4;
+}
+.blockButton:hover {
+    background: #ffe4e6;
+}
+.unblockButton {
+    @apply text-white;
+    background: var(--brand);
+    border-color: var(--brand);
+}
+.account button:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+.account [role='alert'],
+.account [role='status'] {
+    @apply mt-4 rounded-xl border p-3;
+    border-color: var(--border);
 }

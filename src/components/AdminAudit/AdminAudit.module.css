@@ -1,25 +1,88 @@
 @reference "../../index.css";
-.filters {
-    @apply grid items-end gap-4 sm:grid-cols-2;
+.root {
+    @apply flex flex-col gap-5;
 }
-.filters button {
-    @apply min-h-11 rounded-xl border px-4 py-2;
-    border-color: var(--control-border);
+.heading {
+    @apply flex flex-col gap-2;
+}
+.heading > p:last-child {
+    @apply max-w-3xl;
+    color: var(--text-secondary);
+}
+.eyebrow {
+    @apply text-xs font-bold tracking-[0.16em];
+    color: var(--brand);
+}
+.filters {
+    @apply grid items-end gap-4 rounded-2xl border p-5 sm:grid-cols-2 xl:grid-cols-4;
+    background: var(--surface);
+    border-color: var(--border);
+}
+.filterButton {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white sm:col-span-2 xl:col-span-4 xl:justify-self-end;
+    background: var(--brand);
+}
+.filterButton:hover {
+    background: var(--brand-hover);
+}
+.filterButton svg {
+    @apply size-4;
 }
 .events {
-    @apply my-5 grid gap-4;
+    @apply grid gap-3;
 }
 .events li {
-    @apply min-w-0 rounded-xl border p-5 break-words;
+    @apply flex min-w-0 items-start gap-4 rounded-2xl border p-5 break-words;
     border-color: var(--border);
+    background: var(--surface);
+}
+.eventIcon {
+    @apply hidden size-10 shrink-0 place-items-center rounded-xl sm:grid;
+    color: var(--brand);
+    background: var(--brand-tint);
+}
+.eventIcon svg {
+    @apply size-5;
+}
+.eventContent {
+    @apply min-w-0 flex-1;
+}
+.eventHeading {
+    @apply mb-3 flex flex-wrap items-baseline justify-between gap-2;
+}
+.eventHeading time {
+    @apply text-xs;
+    color: var(--text-muted);
+}
+.eventContent > p {
+    @apply my-1;
+    color: var(--text-secondary);
 }
 .events a {
     @apply inline-flex min-h-11 items-center underline;
     color: var(--brand);
 }
-.events time {
-    @apply text-sm;
+.events .ticketLink {
+    @apply mt-3 gap-2 rounded-lg border px-3 text-xs font-semibold no-underline;
+    border-color: var(--border);
 }
-.reason {
-    @apply whitespace-pre-wrap;
+.ticketLink svg {
+    @apply size-4;
+}
+.events .reason {
+    @apply mt-3 rounded-xl p-3 whitespace-pre-wrap;
+    background: var(--canvas);
+}
+.empty {
+    @apply flex flex-col items-center gap-3 rounded-2xl border border-dashed p-10 text-center;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.empty > svg {
+    @apply size-7;
+    color: var(--brand);
+}
+.empty span {
+    @apply text-xs;
+    color: var(--text-muted);
 }

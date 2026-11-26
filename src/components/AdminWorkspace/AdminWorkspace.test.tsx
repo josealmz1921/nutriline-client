@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -127,7 +134,13 @@ it('navega por rutas de usuarios y bitácora sin consultar ni mostrar pagos', as
     open();
     expect(await screen.findByText('Cuentas bloqueadas')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Pagos' })).toBeNull();
-    await user.click(screen.getByRole('link', { name: 'Usuarios' }));
+    await user.click(
+        within(
+            screen.getByRole('navigation', {
+                name: 'Navegación administrativa'
+            })
+        ).getByRole('link', { name: 'Usuarios' })
+    );
     await user.click(
         await screen.findByRole('link', {
             name: `Ver cuenta de ${account.email}`
@@ -150,6 +163,179 @@ it('navega por rutas de usuarios y bitácora sin consultar ni mostrar pagos', as
     expect(requests.some((url) => /payments|subscription/.test(url))).toBe(
         false
     );
+});
+
+function showMobileNavigation() {
+    const navigation = screen.getByLabelText('Navegación móvil administrativa');
+    navigation.style.display = 'grid';
+    screen
+        .getByRole('navigation', { name: 'Navegación administrativa' })
+        .closest('aside')!.style.display = 'none';
+    return navigation;
+}
+
+it('ordena la navegación móvil, marca la sección activa y mantiene el logo como inicio', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+        'fetch',
+        vi.fn(
+            async (url: string) =>
+                new Response(
+                    JSON.stringify(
+                        new URL(url).pathname.endsWith('/users')
+                            ? { data: [], meta: { total: 0 } }
+                            : {
+                                  users: 0,
+                                  blockedUsers: 0,
+                                  nutritionists: 0,
+                                  activeTickets: 0
+                              }
+                    )
+                )
+        )
+    );
+    open('/admin/usuarios');
+    const navigation = showMobileNavigation();
+    expect(
+        Array.from(navigation.children).map(
+            (element) =>
+                element.getAttribute('aria-label') || element.textContent
+        )
+    ).toEqual([
+        'Usuarios',
+        'Soporte',
+        'Inicio',
+        'Bitácora',
+        'Abrir menú de administración'
+    ]);
+    expect(
+        within(navigation)
+            .getByRole('link', { name: 'Usuarios' })
+            .getAttribute('aria-current')
+    ).toBe('page');
+    expect(
+        within(navigation)
+            .getByRole('link', { name: 'Inicio' })
+            .getAttribute('aria-current')
+    ).toBeNull();
+    await user.click(within(navigation).getByRole('link', { name: 'Inicio' }));
+    expect(
+        await screen.findByRole('heading', {
+            name: 'Control de cuentas y soporte'
+        })
+    ).toBeTruthy();
+    expect(
+        within(navigation)
+            .getByRole('link', { name: 'Inicio' })
+            .getAttribute('aria-current')
+    ).toBe('page');
+});
+
+it('el drawer bloquea scroll, cierra con Escape, restaura foco y navega desde el menú', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+        'fetch',
+        vi.fn(
+            async () =>
+                new Response(JSON.stringify({ data: [], meta: { total: 0 } }))
+        )
+    );
+    open('/admin/usuarios');
+    const navigation = showMobileNavigation();
+    const trigger = within(navigation).getByRole('button', {
+        name: 'Abrir menú de administración'
+    });
+    const previousOverflow = document.body.style.overflow;
+    await user.click(trigger);
+    expect(
+        screen
+            .getByRole('dialog', { name: 'Menú de administración' })
+            .getAttribute('aria-modal')
+    ).toBe('true');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(document.body.style.overflow).toBe(previousOverflow);
+    await user.click(trigger);
+    const dialog = screen.getByRole('dialog', {
+        name: 'Menú de administración'
+    });
+    expect(
+        within(dialog).getByRole('link', { name: 'Cambiar contraseña' })
+    ).toBeTruthy();
+    expect(
+        within(dialog).getByRole('button', { name: 'Cerrar sesión' })
+    ).toBeTruthy();
+    await user.click(within(dialog).getByRole('link', { name: 'Bitácora' }));
+    expect(
+        await screen.findByRole('heading', { name: 'Bitácora administrativa' })
+    ).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+        within(navigation)
+            .getByRole('link', { name: 'Bitácora' })
+            .getAttribute('aria-current')
+    ).toBe('page');
+});
+
+it('cierra el drawer con la X, al hacer clic fuera y al volver a escritorio', async () => {
+    let resize!: () => void;
+    const media = {
+        matches: false,
+        addEventListener: vi.fn((_event: string, callback: () => void) => {
+            resize = callback;
+        }),
+        removeEventListener: vi.fn()
+    };
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => media)
+    );
+    vi.stubGlobal(
+        'fetch',
+        vi.fn(
+            async () =>
+                new Response(JSON.stringify({ data: [], meta: { total: 0 } }))
+        )
+    );
+    const user = userEvent.setup();
+    open('/admin/usuarios');
+    const navigation = showMobileNavigation();
+    const trigger = within(navigation).getByRole('button', {
+        name: 'Abrir menú de administración'
+    });
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Cerrar menú' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(trigger);
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(trigger);
+    act(() => {
+        media.matches = true;
+        resize();
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+});
+
+it('saltar al contenido enfoca main sin modificar la ruta ni los filtros', async () => {
+    vi.stubGlobal(
+        'fetch',
+        vi.fn(
+            async () =>
+                new Response(JSON.stringify({ data: [], meta: { total: 0 } }))
+        )
+    );
+    const user = userEvent.setup();
+    open('/admin/bitacora?action=BLOCKED');
+    await user.click(screen.getByRole('link', { name: 'Saltar al contenido' }));
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    expect(
+        await screen.findByText('No hay eventos con estos filtros.')
+    ).toBeTruthy();
 });
 it('exige motivo y confirmación, permite cancelar y luego bloquea con estado esperado', async () => {
     const user = userEvent.setup();

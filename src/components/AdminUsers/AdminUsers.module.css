@@ -1,13 +1,109 @@
 @reference "../../index.css";
+.root {
+    @apply flex flex-col gap-5;
+}
+.heading {
+    @apply flex items-start justify-between gap-4;
+}
+.heading h1 {
+    @apply mt-1 mb-2;
+}
+.heading p:last-child {
+    color: var(--text-secondary);
+}
+.eyebrow {
+    @apply text-xs font-bold tracking-[0.16em];
+    color: var(--brand);
+}
+.headingIcon {
+    @apply hidden size-14 shrink-0 place-items-center rounded-2xl sm:grid;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+.headingIcon svg {
+    @apply size-6;
+}
+.search {
+    @apply flex flex-col items-stretch gap-4 rounded-2xl border p-5 sm:flex-row sm:items-end;
+    background: var(--surface);
+    border-color: var(--border);
+}
+.search > div {
+    @apply min-w-0 flex-1;
+}
+.searchButton {
+    @apply inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white;
+    background: var(--brand);
+}
+.searchButton:hover {
+    background: var(--brand-hover);
+}
+.searchButton svg {
+    @apply size-4;
+}
+.resultCount {
+    @apply text-xs font-medium;
+    color: var(--text-muted);
+}
 .cards {
-    @apply my-5 grid gap-4 md:grid-cols-2;
+    @apply grid gap-4 md:grid-cols-2 xl:grid-cols-3;
 }
 .cards li {
-    @apply min-w-0 rounded-xl border p-5 break-words;
+    @apply flex min-w-0 flex-col rounded-2xl border p-5 break-words;
     border-color: var(--border);
     background: var(--surface);
 }
-.cards a {
-    @apply inline-flex min-h-11 items-center underline;
+.cardHeader {
+    @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+}
+.avatar {
+    @apply grid size-11 place-items-center rounded-xl;
+    background: var(--brand-tint);
     color: var(--brand);
+}
+.avatar svg {
+    @apply size-5;
+}
+.active,
+.blocked {
+    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold;
+}
+.active {
+    color: var(--brand);
+    background: var(--brand-tint);
+    border-color: #b8d8cc;
+}
+.blocked {
+    color: #9a3412;
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+.email {
+    @apply mt-1 break-all;
+    color: var(--text-secondary);
+}
+.role {
+    @apply mt-3 mb-5;
+    color: var(--text-muted);
+}
+.cards a {
+    @apply mt-auto inline-flex min-h-11 items-center justify-between gap-3 border-t pt-4 text-sm font-semibold;
+    color: var(--brand);
+    border-color: var(--border);
+}
+.cards a svg {
+    @apply size-4 shrink-0;
+}
+.empty {
+    @apply flex flex-col items-center gap-3 rounded-2xl border border-dashed p-10 text-center;
+    border-color: var(--border);
+    background: var(--surface);
+}
+.empty > svg {
+    @apply size-7;
+    color: var(--brand);
+}
+.empty span {
+    @apply text-xs;
+    color: var(--text-muted);
 }
