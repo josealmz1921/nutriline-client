@@ -75,10 +75,54 @@ it('abre pacientes desde el login y vuelve usando rutas reales y el historial', 
     expect(screen.getByTestId('location').textContent).toBe('/login');
 });
 
-it('redirige la raíz a /login', async () => {
+it('presenta el producto en la raíz y enlaza a registro y login', () => {
     renderRoute('/');
-    await screen.findByRole('heading', { name: 'Qué gusto verte de nuevo' });
-    expect(screen.getByTestId('location').textContent).toBe('/login');
+    expect(
+        screen.getByRole('heading', {
+            level: 1,
+            name: 'Tu consulta nutricional, en un solo lugar.'
+        })
+    ).toBeTruthy();
+    expect(screen.getByTestId('location').textContent).toBe('/');
+    expect(
+        screen.getByRole('link', { name: 'Crear cuenta' }).getAttribute('href')
+    ).toBe('/registro');
+    expect(
+        screen
+            .getByRole('link', { name: 'Iniciar sesión' })
+            .getAttribute('href')
+    ).toBe('/login');
+    expect(
+        screen.getByRole('link', { name: 'Contacto' }).getAttribute('href')
+    ).toBe('#contacto');
+    expect(document.title).toBe(
+        'Software para consultas de nutrición | nutri.io'
+    );
+});
+
+it('muestra el registro de demostración sin aceptar datos', async () => {
+    const user = userEvent.setup();
+    renderRoute('/registro');
+    expect(
+        screen.getByRole('heading', { level: 1, name: 'Crear cuenta' })
+    ).toBeTruthy();
+    expect(screen.getByText(/no se enviarán ni guardarán datos/)).toBeTruthy();
+    for (const label of [
+        'Nombre completo',
+        'Correo electrónico',
+        'Contraseña'
+    ]) {
+        expect(screen.getByLabelText(label).matches(':disabled')).toBe(true);
+    }
+    expect(
+        screen
+            .getByRole('button', { name: 'Crear cuenta' })
+            .matches(':disabled')
+    ).toBe(true);
+    await user.click(screen.getByRole('link', { name: 'Iniciar sesión' }));
+    expect(
+        await screen.findByRole('heading', { name: 'Qué gusto verte de nuevo' })
+    ).toBeTruthy();
 });
 
 it('abre Agenda desde el menú y prepara la consulta del paciente de una cita', async () => {

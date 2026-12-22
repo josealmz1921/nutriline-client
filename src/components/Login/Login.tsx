@@ -36,8 +36,9 @@ export default function Login() {
             >
                 <Link
                     className={styles.brand}
-                    to="/login"
-                    aria-label="nutri.io, ir al inicio de sesión"
+                    to="/"
+                    reloadDocument
+                    aria-label="nutri.io, volver al inicio"
                 >
                     <span className={styles.brandIcon}>
                         <LuSprout aria-hidden="true" />
@@ -108,9 +109,14 @@ export default function Login() {
                 aria-labelledby="login-title"
                 id="login"
             >
-                <div className={styles.mobileBrand}>
+                <Link
+                    className={styles.mobileBrand}
+                    to="/"
+                    reloadDocument
+                    aria-label="nutri.io, volver al inicio"
+                >
                     <LuSprout aria-hidden="true" /> nutri.io
-                </div>
+                </Link>
                 <div className={styles.formContainer}>
                     <span className={styles.welcomeIcon}>
                         <LuLeaf aria-hidden="true" />

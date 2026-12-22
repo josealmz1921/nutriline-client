@@ -420,31 +420,36 @@ React Router usa `BrowserRouter` en `src/main.tsx`. Las rutas se declaran en
 `src/components/Application/Application.tsx`, sin leer hashes ni condicionales
 por pantalla. Los enlaces usan `Link`/`NavLink` y el layout comparte un `Outlet`.
 
-| Ruta                                              | Vista                                                |
-| ------------------------------------------------- | ---------------------------------------------------- |
-| `/`                                               | Redirección a `/login`                               |
-| `/login`                                          | Login de demostración                                |
-| `/dashboard`                                      | Redirección a `/dashboard/inicio`                    |
-| `/dashboard/inicio`                               | Resumen del espacio clínico de demostración          |
-| `/dashboard/agenda`                               | Calendario y citas de demostración, solo en memoria  |
-| `/dashboard/consultas`                            | Historial general con búsqueda, filtros y paginación |
-| `/dashboard/consultas/:consultationId`            | Detalle de una consulta de demostración              |
-| `/dashboard/pacientes`                            | Directorio con layout compartido                     |
-| `/dashboard/pacientes/nuevo`                      | Formulario y revisión de registro (sin guardado)     |
-| `/dashboard/pacientes/:patientId`                 | Expediente e historial de demostración               |
-| `/dashboard/pacientes/:patientId/editar`          | Edición y revisión de cambios sin guardado           |
-| `/dashboard/pacientes/:patientId/consultas/nueva` | Nueva consulta y revisión sin guardado               |
-| Cualquier otra                                    | Página no encontrada                                 |
+| Ruta                                              | Vista                                                 |
+| ------------------------------------------------- | ----------------------------------------------------- |
+| `/`                                               | Portada pública con información y contacto de muestra |
+| `/registro`                                       | Vista previa de registro sin envío ni guardado        |
+| `/login`                                          | Inicio de sesión (real en modo API)                   |
+| `/dashboard`                                      | Redirección a `/dashboard/inicio`                     |
+| `/dashboard/inicio`                               | Resumen del espacio clínico de demostración           |
+| `/dashboard/agenda`                               | Calendario y citas de demostración, solo en memoria   |
+| `/dashboard/consultas`                            | Historial general con búsqueda, filtros y paginación  |
+| `/dashboard/consultas/:consultationId`            | Detalle de una consulta de demostración               |
+| `/dashboard/pacientes`                            | Directorio con layout compartido                      |
+| `/dashboard/pacientes/nuevo`                      | Formulario y revisión de registro (sin guardado)      |
+| `/dashboard/pacientes/:patientId`                 | Expediente e historial de demostración                |
+| `/dashboard/pacientes/:patientId/editar`          | Edición y revisión de cambios sin guardado            |
+| `/dashboard/pacientes/:patientId/consultas/nueva` | Nueva consulta y revisión sin guardado                |
+| Cualquier otra                                    | Página no encontrada                                  |
 
-Vite (`npm run dev` y `npm run preview`) ya sirve la SPA al abrir o recargar una
-ruta interna. En producción el alojamiento debe hacer lo mismo: devolver
-`dist/index.html` para las rutas del cliente que no correspondan a archivos.
-No hay un proveedor de despliegue seleccionado; el fallback debe configurarse
-en el servidor que se utilice. Ejemplo para Nginx sirviendo `dist`:
+`npm run build` genera la portada de `/` en `dist/index.html`, con el
+contenido, los metadatos sociales y los datos estructurados disponibles desde
+el HTML inicial, sin descargar el JavaScript del espacio clínico. Las demás
+rutas usan `dist/app.html` como fallback y llevan
+`noindex`. Esto ya está configurado para Vercel y `npm run preview`. Ejemplo
+para Nginx sirviendo `dist`:
 
 ```nginx
+location = / {
+    try_files /index.html =404;
+}
 location / {
-    try_files $uri $uri/ /index.html;
+    try_files $uri /app.html;
 }
 ```
 
@@ -452,6 +457,13 @@ Si se publica una API en el mismo dominio, configurar `/api/` por separado
 antes del fallback; sus errores no deben devolver el HTML del frontend.
 La pantalla 404 de React Router es visual: con un fallback estático la respuesta
 HTTP normalmente será 200, no un 404 del servidor.
+
+Para indexar la portada en producción, configura `VITE_PUBLIC_SITE_URL` con el
+origen HTTPS real, sin rutas (por ejemplo `https://nutri.example`, solo como
+referencia). El build añadirá la URL canónica y generará `sitemap.xml`, enlazado
+desde `robots.txt`. Sin dominio configurado, en modo `demo` y en previews de
+Vercel, la portada lleva `noindex` y no se publica el sitemap. Sustituye el correo
+de muestra antes de usar la portada como canal real de contacto.
 
 - Layout con menú lateral y menú accesible en móvil.
 - Directorio inspirado en Stitch: tabla en escritorio y tarjetas en pantallas pequeñas.

@@ -1,0 +1,229 @@
+@reference "../../index.css";
+
+.page {
+    @apply bg-white;
+    --home-ink: #173b36;
+    --home-muted: #435f59;
+    --home-border: #d5e6df;
+    color: var(--home-ink);
+}
+
+.skipLink {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:rounded-lg focus:bg-white focus:p-3;
+}
+
+.header {
+    @apply border-b;
+    border-color: var(--home-border);
+}
+
+.headerInner,
+.heroInner,
+.section,
+.aboutInner,
+.footerInner {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+.headerInner {
+    @apply flex min-h-18 flex-wrap items-center justify-between gap-x-5 gap-y-2 py-3;
+}
+
+.brand {
+    @apply inline-flex items-center text-xl font-bold tracking-tight;
+}
+
+.brand > span:last-child {
+    color: var(--brand);
+}
+
+.brandIcon {
+    @apply inline-grid size-10 shrink-0 place-items-center rounded-xl text-xl;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.brand .brandIcon {
+    @apply mr-2 size-8;
+    background: var(--brand);
+    color: white;
+}
+
+.navigation {
+    @apply order-last flex w-full flex-wrap gap-x-5 gap-y-2 py-1 text-xs font-semibold sm:order-none sm:w-auto;
+}
+
+.navigation a:hover,
+.secondaryAction:hover {
+    @apply underline underline-offset-4;
+}
+
+.login,
+.primaryAction,
+.secondaryAction {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold;
+}
+
+.login {
+    @apply border;
+    border-color: var(--home-border);
+    color: var(--brand);
+}
+
+.login:hover {
+    background: var(--brand-tint);
+}
+
+.hero {
+    background:
+        radial-gradient(ellipse at 88% 20%, #d7eee3, transparent 48%), #f3f9f5;
+}
+
+.heroInner {
+    @apply grid items-center gap-10 py-13 md:grid-cols-[1.2fr_1fr] lg:gap-16 lg:py-23;
+}
+
+.eyebrow {
+    @apply mb-3 text-xs font-bold uppercase tracking-widest;
+    color: var(--brand);
+}
+
+.hero h1 {
+    @apply max-w-3xl font-bold tracking-tight;
+    font-size: clamp(2.45rem, 5.4vw, 4.65rem);
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.hero h1 span {
+    color: var(--brand);
+}
+
+.lead {
+    @apply mt-5 max-w-xl text-lg;
+    color: var(--home-muted);
+}
+
+.actions {
+    @apply mt-7 flex flex-wrap items-center gap-2;
+}
+
+.primaryAction {
+    background: var(--brand);
+    color: white;
+}
+
+.primaryAction:hover {
+    background: var(--brand-hover);
+}
+
+.secondaryAction {
+    color: var(--brand);
+}
+
+.demoNote {
+    @apply mt-3 text-xs;
+    color: var(--home-muted);
+}
+
+.preview {
+    @apply m-0 w-full max-w-md rounded-3xl border bg-white p-5 sm:p-7;
+    border-color: var(--home-border);
+    box-shadow: 0 20px 45px #173b3614;
+}
+
+.previewHeader {
+    @apply flex items-center gap-3;
+}
+
+.previewHeader p,
+.preview li p,
+.preview figcaption {
+    @apply text-xs;
+    color: var(--home-muted);
+}
+
+.previewHeader strong {
+    @apply text-lg;
+}
+
+.preview ul {
+    @apply my-5 grid gap-2;
+}
+
+.preview li {
+    @apply flex items-start gap-3 rounded-xl border p-3;
+    border-color: var(--home-border);
+    background: #f7faf8;
+}
+
+.preview li > span {
+    @apply shrink-0 text-xs font-bold tabular-nums;
+    color: var(--brand);
+}
+
+.section,
+.aboutInner,
+.footerInner {
+    @apply py-11 lg:py-16;
+}
+
+.page h2 {
+    @apply text-2xl font-bold tracking-tight sm:text-4xl;
+    text-wrap: balance;
+}
+
+.features {
+    @apply mt-6 grid gap-4 md:grid-cols-3;
+}
+
+.features li {
+    @apply rounded-2xl border p-5;
+    border-color: var(--home-border);
+}
+
+.features h3 {
+    @apply mt-3 text-lg font-bold;
+}
+
+.features p,
+.aboutInner > p,
+.questions dd,
+.footer p:not(.eyebrow) {
+    @apply mt-2;
+    color: var(--home-muted);
+}
+
+.about {
+    background: #f0f7f3;
+}
+
+.aboutInner,
+.footerInner {
+    @apply grid items-center gap-4 md:grid-cols-2 md:gap-12;
+}
+
+.questions {
+    @apply mt-5 max-w-3xl;
+}
+
+.questions > div {
+    @apply border-b py-4;
+    border-color: var(--home-border);
+}
+
+.questions dt {
+    @apply font-bold;
+}
+
+.footer {
+    @apply border-t;
+    background: #f0f7f3;
+    border-color: var(--home-border);
+}
+
+.demoEmail {
+    @apply flex w-fit items-center gap-3 rounded-xl border bg-white px-4 py-3 text-xs font-bold;
+    border-color: var(--home-border);
+    color: var(--brand);
+}

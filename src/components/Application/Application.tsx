@@ -1,4 +1,6 @@
 import Login from '../Login';
+import HomePage from '../HomePage';
+import RegistrationPreview from '../RegistrationPreview';
 import WorkspaceHome from '../WorkspaceHome';
 import WorkspaceLayout from '../WorkspaceLayout';
 import Patients from '../Patients';
@@ -40,12 +42,11 @@ export default function Application() {
             <Routes>
                 <Route
                     path="/"
-                    element={
-                        <Navigate
-                            to="/login"
-                            replace
-                        />
-                    }
+                    element={<HomePage />}
+                />
+                <Route
+                    path="/registro"
+                    element={<RegistrationPreview />}
                 />
                 <Route
                     path="/login"

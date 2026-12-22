@@ -1,0 +1,60 @@
+@reference "../../index.css";
+
+.page {
+    @apply grid min-h-svh place-items-center px-4 py-8 sm:px-6;
+    background:
+        radial-gradient(ellipse at 75% 20%, #d7eee3, transparent 60%), #f3f9f5;
+}
+
+.card {
+    @apply w-full max-w-lg rounded-3xl border bg-white p-5 sm:p-8;
+    border-color: var(--border);
+    box-shadow: 0 20px 45px #173b3614;
+}
+
+.back,
+.brand {
+    @apply inline-flex items-center gap-2 font-bold;
+    color: var(--brand);
+}
+
+.back {
+    @apply mb-5 flex w-fit text-xs hover:underline;
+}
+
+.brand {
+    @apply mb-2 text-xl;
+}
+
+.card h1 {
+    @apply mb-3 text-3xl font-bold tracking-tight;
+}
+
+.notice {
+    @apply rounded-xl px-4 py-3 text-xs;
+    background: var(--brand-soft);
+    color: var(--text-secondary);
+}
+
+.form fieldset {
+    @apply mt-5 grid min-w-0 gap-3;
+}
+
+.legend {
+    @apply mb-2 text-xs font-semibold;
+}
+
+.form button {
+    @apply mt-1 min-h-11 rounded-xl px-4 py-2 font-bold;
+    background: var(--brand-soft);
+    color: var(--text-secondary);
+}
+
+.existing {
+    @apply mt-5 text-center text-xs;
+}
+
+.existing a {
+    @apply font-bold underline underline-offset-4;
+    color: var(--brand);
+}
