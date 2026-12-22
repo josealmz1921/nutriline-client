@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
     LuArrowDown,
-    LuArrowRight,
+    LuArrowUpRight,
     LuCalendarDays,
     LuClipboardList,
     LuFolderHeart,
@@ -12,24 +12,33 @@ import { demoEmail, homeQuestions } from './homeContent';
 import styles from './HomePage.module.css';
 import { useHomePage } from './useHomePage';
 
-const features = [
+const workflow = [
     {
         icon: LuCalendarDays,
-        title: 'Agenda de citas',
+        category: 'Agenda',
+        title: 'Agenda una cita',
         description:
-            'Organiza tus citas, revisa lo que tienes programado y abre la consulta correspondiente desde la agenda.'
+            'Consulta tus horarios, distingue una valoración inicial de un seguimiento y revisa el estado de cada cita.',
+        image: 'agenda',
+        alt: 'Listado de citas de demostración con fecha, paciente y estado'
     },
     {
         icon: LuFolderHeart,
-        title: 'Expedientes de pacientes',
+        category: 'Pacientes',
+        title: 'Abre el expediente',
         description:
-            'Reúne los datos del paciente y su historial de atención para preparar cada cita con contexto.'
+            'Encuentra al paciente en el directorio y recupera sus antecedentes y consultas previas antes de atenderlo.',
+        image: 'expediente',
+        alt: 'Expediente de una paciente ficticia con sus datos y acceso a una nueva consulta'
     },
     {
         icon: LuClipboardList,
-        title: 'Consultas y seguimiento',
+        category: 'Consultas',
+        title: 'Registra el seguimiento',
         description:
-            'Registra tus valoraciones nutricionales y vuelve a las consultas previas para revisar la evolución del paciente.'
+            'Documenta la valoración nutricional y vuelve a las mediciones registradas para retomar el seguimiento.',
+        image: 'seguimiento',
+        alt: 'Detalle de una consulta de demostración con el motivo y las mediciones registradas'
     }
 ];
 
@@ -60,7 +69,7 @@ export default function HomePage() {
                         className={styles.navigation}
                         aria-label="Navegación principal"
                     >
-                        <a href="#funciones">Funciones</a>
+                        <a href="#recorrido">Recorrido</a>
                         <a href="#sobre-nutri">Sobre nutri.io</a>
                         <a href="#contacto">Contacto</a>
                     </nav>
@@ -82,34 +91,33 @@ export default function HomePage() {
                     <div className={styles.heroInner}>
                         <div>
                             <p className={styles.eyebrow}>
-                                Gestión de consultas de nutrición
+                                Para profesionales de la nutrición
                             </p>
                             <h1 id="home-title">
-                                Tu consulta nutricional,{' '}
-                                <span>en un solo lugar.</span>
+                                Gestiona tus consultas de nutrición{' '}
+                                <em>en un solo lugar.</em>
                             </h1>
                             <p className={styles.lead}>
-                                nutri.io ayuda a profesionales de la nutrición a
-                                organizar citas, expedientes y consultas de
-                                seguimiento sin repartir la información entre
-                                distintas herramientas.
+                                Agenda citas, consulta expedientes y registra el
+                                seguimiento de tus pacientes sin repartir la
+                                información entre distintas herramientas.
                             </p>
                             <div className={styles.actions}>
-                                <Link
+                                <a
                                     className={styles.primaryAction}
+                                    href="#recorrido"
+                                >
+                                    Ver recorrido{' '}
+                                    <LuArrowDown aria-hidden="true" />
+                                </a>
+                                <Link
+                                    className={styles.secondaryAction}
                                     to="/registro"
                                     reloadDocument
                                 >
                                     Crear cuenta{' '}
-                                    <LuArrowRight aria-hidden="true" />
+                                    <LuArrowUpRight aria-hidden="true" />
                                 </Link>
-                                <a
-                                    className={styles.secondaryAction}
-                                    href="#funciones"
-                                >
-                                    Conocer las funciones{' '}
-                                    <LuArrowDown aria-hidden="true" />
-                                </a>
                             </div>
                             <p className={styles.demoNote}>
                                 Registro en vista previa: no se crean cuentas
@@ -117,57 +125,101 @@ export default function HomePage() {
                             </p>
                         </div>
                         <figure className={styles.preview}>
-                            <div className={styles.previewHeader}>
-                                <span className={styles.brandIcon}>
-                                    <LuCalendarDays aria-hidden="true" />
-                                </span>
-                                <div>
-                                    <p>Vista de ejemplo</p>
-                                    <strong>Agenda de consulta</strong>
+                            <div className={styles.window}>
+                                <div className={styles.windowBar}>
+                                    <span
+                                        className={styles.windowDots}
+                                        aria-hidden="true"
+                                    >
+                                        <i />
+                                        <i />
+                                        <i />
+                                    </span>
+                                    <span>Espacio clínico</span>
                                 </div>
+                                <picture>
+                                    <source
+                                        media="(max-width: 639px)"
+                                        srcSet="/nutri-demo/inicio-movil.webp"
+                                        width="768"
+                                        height="720"
+                                    />
+                                    <img
+                                        src="/nutri-demo/inicio.webp"
+                                        width="1360"
+                                        height="880"
+                                        alt="Inicio del dashboard de nutri.io con navegación clínica, acceso inmediato y resumen de pacientes y consultas"
+                                        fetchPriority="high"
+                                    />
+                                </picture>
                             </div>
-                            <ul>
-                                <li>
-                                    <span>09:00</span>
-                                    <div>
-                                        <strong>Marina Solís</strong>
-                                        <p>Valoración inicial</p>
-                                    </div>
-                                </li>
-                                <li>
-                                    <span>11:30</span>
-                                    <div>
-                                        <strong>Álex Rivera</strong>
-                                        <p>Consulta de seguimiento</p>
-                                    </div>
-                                </li>
-                            </ul>
                             <figcaption>
-                                Ilustración del flujo de trabajo · Datos
-                                ficticios
+                                Captura del dashboard · Datos ficticios
                             </figcaption>
                         </figure>
                     </div>
                 </section>
 
                 <section
-                    className={styles.section}
-                    id="funciones"
+                    className={styles.workflow}
+                    id="recorrido"
                     aria-labelledby="features-title"
                 >
-                    <p className={styles.eyebrow}>Funciones principales</p>
-                    <h2 id="features-title">De la cita al seguimiento</h2>
-                    <ul className={styles.features}>
-                        {features.map(({ icon: Icon, title, description }) => (
-                            <li key={title}>
-                                <span className={styles.brandIcon}>
-                                    <Icon aria-hidden="true" />
-                                </span>
-                                <h3>{title}</h3>
-                                <p>{description}</p>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className={styles.section}>
+                        <div className={styles.sectionHeading}>
+                            <p className={styles.eyebrow}>
+                                El flujo de trabajo
+                            </p>
+                            <h2 id="features-title">
+                                De la cita al seguimiento
+                            </h2>
+                            <p>
+                                Tres momentos de una consulta, con pantallas de
+                                nutri.io y datos de demostración.
+                            </p>
+                        </div>
+                        <ol className={styles.steps}>
+                            {workflow.map(
+                                (
+                                    {
+                                        icon: Icon,
+                                        category,
+                                        title,
+                                        description,
+                                        image,
+                                        alt
+                                    },
+                                    index
+                                ) => (
+                                    <li
+                                        key={image}
+                                        className={styles.step}
+                                    >
+                                        <div className={styles.stepCopy}>
+                                            <p className={styles.stepLabel}>
+                                                <span aria-hidden="true">
+                                                    0{index + 1}
+                                                </span>
+                                                <Icon aria-hidden="true" />{' '}
+                                                {category}
+                                            </p>
+                                            <h3>{title}</h3>
+                                            <p>{description}</p>
+                                        </div>
+                                        <img
+                                            className={styles.stepImage}
+                                            src={`/nutri-demo/${image}.webp`}
+                                            width="804"
+                                            height="540"
+                                            alt={alt}
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                    </li>
+                                )
+                            )}
+                        </ol>
+                    </div>
                 </section>
 
                 <section
@@ -179,26 +231,28 @@ export default function HomePage() {
                         <div>
                             <p className={styles.eyebrow}>Sobre el proyecto</p>
                             <h2 id="about-title">
-                                Hecho para quienes atienden consultas de
-                                nutrición
+                                Diseñado para el día a día del consultorio
                             </h2>
                         </div>
                         <p>
-                            nutri.io está pensado para profesionales
-                            independientes y consultorios pequeños. Su objetivo
-                            es que puedas preparar una cita, registrar una
-                            valoración y retomar el seguimiento sin tener que
-                            reconstruir el historial del paciente cada vez.
+                            nutri.io está dirigido a profesionales
+                            independientes y consultorios pequeños. El proyecto
+                            distingue una cita programada de una consulta
+                            realizada y vincula cada valoración con su
+                            expediente. Así puedes retomar el seguimiento sin
+                            reconstruir el historial.
                         </p>
                     </div>
                 </section>
 
                 <section
-                    className={styles.section}
+                    className={`${styles.section} ${styles.faq}`}
                     aria-labelledby="questions-title"
                 >
-                    <p className={styles.eyebrow}>Antes de empezar</p>
-                    <h2 id="questions-title">Preguntas frecuentes</h2>
+                    <div>
+                        <p className={styles.eyebrow}>Antes de empezar</p>
+                        <h2 id="questions-title">Preguntas frecuentes</h2>
+                    </div>
                     <dl className={styles.questions}>
                         {homeQuestions.map(({ question, answer }) => (
                             <div key={question}>

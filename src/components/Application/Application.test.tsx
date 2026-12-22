@@ -80,10 +80,16 @@ it('presenta el producto en la raíz y enlaza a registro y login', () => {
     expect(
         screen.getByRole('heading', {
             level: 1,
-            name: 'Tu consulta nutricional, en un solo lugar.'
+            name: 'Gestiona tus consultas de nutrición en un solo lugar.'
         })
     ).toBeTruthy();
     expect(screen.getByTestId('location').textContent).toBe('/');
+    expect(
+        screen.getByRole('link', { name: 'Ver recorrido' }).getAttribute('href')
+    ).toBe('#recorrido');
+    expect(
+        screen.getByRole('heading', { name: 'De la cita al seguimiento' })
+    ).toBeTruthy();
     expect(
         screen.getByRole('link', { name: 'Crear cuenta' }).getAttribute('href')
     ).toBe('/registro');
